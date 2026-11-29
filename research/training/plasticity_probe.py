@@ -55,7 +55,11 @@ class PlasticityProbeConfig:
     num_history_tasks: int = 5
     history_epochs_per_task: int = 5
     history_seed: int = 42
+    history_model_init_seed: int | None = None
+    history_perm_seed: int | None = None
+    history_data_order_seed: int | None = None
     probe_seed: int = 10042
+    probe_shuffle_seed: int | None = None
     probe_epochs: int = 5
     fresh_init_seed: int = 42
     fresh_seed_mode: str = "fixed"  # "fixed" or "per_stage"
@@ -111,6 +115,20 @@ class PlasticityProbeConfig:
                 raise ValueError(
                     f"{seed_name} must be an integer in [0, {MAX_SEED}], got {seed_val!r}."
                 )
+        for opt_seed_name, opt_seed_val in (
+            ("history_model_init_seed", self.history_model_init_seed),
+            ("history_perm_seed", self.history_perm_seed),
+            ("history_data_order_seed", self.history_data_order_seed),
+            ("probe_shuffle_seed", self.probe_shuffle_seed),
+        ):
+            if opt_seed_val is not None and (
+                isinstance(opt_seed_val, bool)
+                or not isinstance(opt_seed_val, int)
+                or not (0 <= opt_seed_val <= MAX_SEED)
+            ):
+                raise ValueError(
+                    f"{opt_seed_name} must be an integer in [0, {MAX_SEED}], got {opt_seed_val!r}."
+                )
         if self.fresh_seed_mode not in ("fixed", "per_stage"):
             raise ValueError(
                 f"fresh_seed_mode must be 'fixed' or 'per_stage', got {self.fresh_seed_mode!r}."
@@ -134,6 +152,10 @@ class PlasticityProbeConfig:
     def resolved_test_batch_size(self) -> int:
         return self.batch_size if self.test_batch_size is None else self.test_batch_size
 
+    @property
+    def resolved_probe_shuffle_seed(self) -> int:
+        return self.probe_seed if self.probe_shuffle_seed is None else self.probe_shuffle_seed
+
     def fresh_seed_for_stage(self, stage_index: int) -> int:
         if self.fresh_seed_mode == "fixed":
             return self.fresh_init_seed
@@ -144,7 +166,17 @@ class PlasticityProbeConfig:
             "num_history_tasks": int(self.num_history_tasks),
             "history_epochs_per_task": int(self.history_epochs_per_task),
             "history_seed": int(self.history_seed),
+            "history_model_init_seed": (
+                None if self.history_model_init_seed is None else int(self.history_model_init_seed)
+            ),
+            "history_perm_seed": (
+                None if self.history_perm_seed is None else int(self.history_perm_seed)
+            ),
+            "history_data_order_seed": (
+                None if self.history_data_order_seed is None else int(self.history_data_order_seed)
+            ),
             "probe_seed": int(self.probe_seed),
+            "probe_shuffle_seed": int(self.resolved_probe_shuffle_seed),
             "probe_epochs": int(self.probe_epochs),
             "fresh_init_seed": int(self.fresh_init_seed),
             "fresh_seed_mode": self.fresh_seed_mode,
@@ -567,6 +599,8 @@ def run_plasticity_probe_experiment(
         optimizer_name=config.optimizer_name,
         hidden_dim=config.hidden_dim,
         seed=config.history_seed,
+        model_init_seed=config.history_model_init_seed,
+        data_order_seed=config.history_data_order_seed,
         deterministic=config.deterministic,
         device=config.device,
         eval_train_end_of_epoch=True,
@@ -608,19 +642,20 @@ def run_plasticity_probe_experiment(
 
         try:
             # Build deterministic probe DataLoaders with identical data order for both conditions.
+            probe_order_seed = config.resolved_probe_shuffle_seed
             exp_train_loader, exp_test_loader = probe_task.make_dataloaders(
                 batch_size=config.batch_size,
                 test_batch_size=config.resolved_test_batch_size,
                 shuffle_train=True,
                 shuffle_test=False,
-                seed=config.probe_seed,
+                seed=probe_order_seed,
             )
             fresh_train_loader, fresh_test_loader = probe_task.make_dataloaders(
                 batch_size=config.batch_size,
                 test_batch_size=config.resolved_test_batch_size,
                 shuffle_train=True,
                 shuffle_test=False,
-                seed=config.probe_seed,
+                seed=probe_order_seed,
             )
 
             # 1) Experienced condition: load isolated copy from saved stage checkpoint.
@@ -754,11 +789,12 @@ def run_plasticity_probe_experiment(
         "fresh_reference_protocol": {
             "seed_mode": config.fresh_seed_mode,
             "fresh_init_seed": config.fresh_init_seed,
-            "data_order_seed": config.probe_seed,
+            "data_order_seed": config.resolved_probe_shuffle_seed,
+            "optimizer_name": config.optimizer_name,
             "note": (
-                "At each history stage, a brand-new BaselineMLP and SGD optimizer are "
-                "initialized from fresh_seed_for_stage(stage) and trained on the identical "
-                "probe task and batch order."
+                f"At each history stage, a brand-new BaselineMLP and fresh {config.optimizer_name.upper()} "
+                "optimizer are initialized from fresh_seed_for_stage(stage) and trained on the "
+                "identical probe task and batch order."
             ),
         },
         "total_probe_time_sec": float(total_probe_time),

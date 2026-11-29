@@ -18,6 +18,10 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset, Subset
 
 from research.reproducibility import MAX_SEED, synchronize_device
+from src.neuron_analysis import (
+    compute_cosine_similarity_matrix,
+    compute_pearson_correlation_matrix,
+)
 
 
 @dataclass(frozen=True)
@@ -482,3 +486,153 @@ def save_diagnostics_summary_json(
     }
     target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return target
+
+
+@dataclass(frozen=True)
+class ParameterAndSimilarityDiagnostics:
+    """Read-only parameter norm, multi-threshold dormancy, and similarity summary."""
+
+    num_hidden_neurons: int
+    dormancy_by_threshold: dict[str, dict[str, float | int]]
+    input_weight_norm_stats: dict[str, float]
+    output_weight_norm_stats: dict[str, float]
+    bias_stats: dict[str, float]
+    cosine_similarity_summary: dict[str, float | int | None]
+    pearson_correlation_summary: dict[str, float | int | None]
+    activation_effective_rank: float
+    zero_norm_neuron_count: int
+    constant_neuron_count: int
+
+    def to_serializable(self) -> dict[str, Any]:
+        return {
+            "num_hidden_neurons": int(self.num_hidden_neurons),
+            "dormancy_by_threshold": dict(self.dormancy_by_threshold),
+            "input_weight_norm_stats": dict(self.input_weight_norm_stats),
+            "output_weight_norm_stats": dict(self.output_weight_norm_stats),
+            "bias_stats": dict(self.bias_stats),
+            "cosine_similarity_summary": dict(self.cosine_similarity_summary),
+            "pearson_correlation_summary": dict(self.pearson_correlation_summary),
+            "activation_effective_rank": float(self.activation_effective_rank),
+            "zero_norm_neuron_count": int(self.zero_norm_neuron_count),
+            "constant_neuron_count": int(self.constant_neuron_count),
+        }
+
+
+def _summarize_offdiag_similarity(
+    matrix: np.ndarray,
+    *,
+    high_threshold: float,
+) -> dict[str, float | int | None]:
+    h = int(matrix.shape[0])
+    tri_r, tri_c = np.triu_indices(h, k=1)
+    vals = matrix[tri_r, tri_c]
+    valid_mask = np.isfinite(vals)
+    valid = vals[valid_mask]
+    total_pairs = int(vals.size)
+    valid_pairs = int(valid.size)
+    nan_pairs = total_pairs - valid_pairs
+    if valid_pairs == 0:
+        return {
+            "total_pairs": total_pairs,
+            "valid_pairs": 0,
+            "nan_pairs": nan_pairs,
+            "mean": None,
+            "mean_abs": None,
+            "median_abs": None,
+            "p90_abs": None,
+            f"frac_abs_gt_{high_threshold:g}": None,
+        }
+    abs_vals = np.abs(valid)
+    return {
+        "total_pairs": total_pairs,
+        "valid_pairs": valid_pairs,
+        "nan_pairs": nan_pairs,
+        "mean": float(np.mean(valid)),
+        "mean_abs": float(np.mean(abs_vals)),
+        "median_abs": float(np.median(abs_vals)),
+        "p90_abs": float(np.percentile(abs_vals, 90)),
+        f"frac_abs_gt_{high_threshold:g}": float(np.mean(abs_vals > high_threshold)),
+    }
+
+
+def _compute_activation_effective_rank(A: np.ndarray) -> float:
+    centered = A - np.mean(A, axis=0, keepdims=True)
+    sv = np.linalg.svd(centered, compute_uv=False)
+    energy = sv ** 2
+    total = float(np.sum(energy))
+    if total <= 0.0:
+        return 0.0
+    probs = energy[energy > 0.0] / total
+    entropy = float(-np.sum(probs * np.log(probs)))
+    return float(np.exp(entropy))
+
+
+def compute_parameter_and_similarity_diagnostics(
+    model: nn.Module,
+    activations: np.ndarray | list[list[float]],
+    *,
+    dormancy_thresholds: tuple[float, ...] = (0.0, 0.001, 0.01, 0.05),
+) -> ParameterAndSimilarityDiagnostics:
+    """Inspect hidden weights/biases (``fc1``, ``fc2``) and pairwise activation geometry.
+
+    Strictly read-only: never modifies weights or triggers gradient computation.
+    """
+    A = _validate_activation_matrix(activations)
+    num_samples, num_neurons = A.shape
+    if not hasattr(model, "fc1") or not hasattr(model, "fc2"):
+        raise AttributeError("Model must expose 'fc1' and 'fc2' layers for weight diagnostics.")
+
+    fc1 = getattr(model, "fc1")
+    fc2 = getattr(model, "fc2")
+    with torch.no_grad():
+        w1 = fc1.weight.detach().cpu().to(dtype=torch.float64).numpy()
+        b1 = (
+            fc1.bias.detach().cpu().to(dtype=torch.float64).numpy()
+            if fc1.bias is not None
+            else np.zeros(num_neurons, dtype=np.float64)
+        )
+        w2 = fc2.weight.detach().cpu().to(dtype=torch.float64).numpy()
+
+    if w1.shape[0] != num_neurons or w2.shape[1] != num_neurons:
+        raise ValueError(
+            f"Weight shapes w1={w1.shape}, w2={w2.shape} do not match hidden width {num_neurons}."
+        )
+
+    in_norms = np.linalg.norm(w1, axis=1)
+    out_norms = np.linalg.norm(w2, axis=0)
+
+    activation_rates = np.sum(A > 0.0, axis=0, dtype=np.float64) / float(num_samples)
+    dormancy_map: dict[str, dict[str, float | int]] = {}
+    for thr in dormancy_thresholds:
+        if isinstance(thr, bool) or not np.isfinite(thr) or not (0.0 <= thr <= 1.0):
+            raise ValueError(f"dormancy threshold must lie in [0, 1], got {thr!r}.")
+        cnt = int(np.sum(activation_rates <= float(thr)))
+        dormancy_map[f"{thr:g}"] = {
+            "dormant_count": cnt,
+            "dormant_pct": 100.0 * float(cnt) / float(num_neurons),
+        }
+
+    cos_mat = compute_cosine_similarity_matrix(A)
+    pearson_mat = compute_pearson_correlation_matrix(A)
+    zero_norm_cnt = int(np.sum(np.linalg.norm(A, axis=0) == 0.0))
+    const_cnt = int(np.sum(np.ptp(A, axis=0) == 0.0))
+
+    in_stats = _summarize_distribution(in_norms)
+    in_stats["mean"] = float(np.mean(in_norms))
+    out_stats = _summarize_distribution(out_norms)
+    out_stats["mean"] = float(np.mean(out_norms))
+    b_stats = _summarize_distribution(b1)
+    b_stats["mean"] = float(np.mean(b1))
+
+    return ParameterAndSimilarityDiagnostics(
+        num_hidden_neurons=num_neurons,
+        dormancy_by_threshold=dormancy_map,
+        input_weight_norm_stats=in_stats,
+        output_weight_norm_stats=out_stats,
+        bias_stats=b_stats,
+        cosine_similarity_summary=_summarize_offdiag_similarity(cos_mat, high_threshold=0.8),
+        pearson_correlation_summary=_summarize_offdiag_similarity(pearson_mat, high_threshold=0.5),
+        activation_effective_rank=_compute_activation_effective_rank(A),
+        zero_norm_neuron_count=zero_norm_cnt,
+        constant_neuron_count=const_cnt,
+    )

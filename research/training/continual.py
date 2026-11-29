@@ -55,6 +55,8 @@ class SequentialTrainingConfig:
     optimizer_name: str = "sgd"
     hidden_dim: int = 256
     seed: int = 42
+    model_init_seed: int | None = None
+    data_order_seed: int | None = None
     deterministic: bool = True
     device: str = "auto"
     eval_train_end_of_epoch: bool = True
@@ -87,12 +89,19 @@ class SequentialTrainingConfig:
             raise ValueError(
                 f"test_batch_size must be a positive integer when set, got {self.test_batch_size!r}."
             )
-        if (
-            isinstance(self.seed, bool)
-            or not isinstance(self.seed, int)
-            or not (0 <= self.seed <= MAX_SEED)
+        for seed_name, seed_val in (
+            ("seed", self.seed),
+            ("model_init_seed", self.model_init_seed),
+            ("data_order_seed", self.data_order_seed),
         ):
-            raise ValueError(f"seed must be an integer in [0, {MAX_SEED}], got {self.seed!r}.")
+            if seed_val is not None and (
+                isinstance(seed_val, bool)
+                or not isinstance(seed_val, int)
+                or not (0 <= seed_val <= MAX_SEED)
+            ):
+                raise ValueError(
+                    f"{seed_name} must be an integer in [0, {MAX_SEED}], got {seed_val!r}."
+                )
         validate_optimizer_name(self.optimizer_name)
 
     @property
@@ -110,6 +119,12 @@ class SequentialTrainingConfig:
             "optimizer_name": validate_optimizer_name(self.optimizer_name),
             "hidden_dim": int(self.hidden_dim),
             "seed": int(self.seed),
+            "model_init_seed": (
+                None if self.model_init_seed is None else int(self.model_init_seed)
+            ),
+            "data_order_seed": (
+                None if self.data_order_seed is None else int(self.data_order_seed)
+            ),
             "deterministic": bool(self.deterministic),
             "device": str(self.device),
             "eval_train_end_of_epoch": bool(self.eval_train_end_of_epoch),
@@ -561,8 +576,9 @@ def run_sequential_experiment(
         3. Compute descriptive forgetting metrics and write raw JSON, summary
            JSON, and accuracy matrix CSV under ``results/<experiment_id>/``.
     """
+    init_seed = config.seed if config.model_init_seed is None else config.model_init_seed
     repro = set_seed(
-        seed=config.seed,
+        seed=init_seed,
         deterministic=config.deterministic,
         device=config.device,
     )
@@ -594,6 +610,9 @@ def run_sequential_experiment(
         )
     model = model.to(device)
 
+    if init_seed != config.seed:
+        set_seed(seed=config.seed, deterministic=config.deterministic, device=device)
+
     criterion = nn.CrossEntropyLoss()
     optimizer = create_optimizer(
         model,
@@ -601,7 +620,8 @@ def run_sequential_experiment(
         learning_rate=config.learning_rate,
     )
 
-    # Pre-build DataLoaders for all task test sets once; train loaders are built per task.
+    # Pre-build DataLoaders for all task test sets once; train loaders use explicit seed.
+    base_order_seed = config.seed if config.data_order_seed is None else config.data_order_seed
     task_loaders: list[tuple[Any, Any]] = []
     for task in task_sequence:
         tr_loader, te_loader = task.make_dataloaders(
@@ -609,7 +629,7 @@ def run_sequential_experiment(
             test_batch_size=config.resolved_test_batch_size,
             shuffle_train=True,
             shuffle_test=False,
-            seed=config.seed + task.task_index,
+            seed=(base_order_seed + task.task_index) % (MAX_SEED + 1),
         )
         task_loaders.append((tr_loader, te_loader))
 
