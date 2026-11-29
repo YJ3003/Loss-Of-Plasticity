@@ -64,6 +64,7 @@ class PlasticityProbeConfig:
     deterministic: bool = True
     device: str = "auto"
     accuracy_thresholds: tuple[float, ...] = (0.90, 0.95, 0.97)
+    probe_stage_indices: tuple[int, ...] | None = None
     data_dir: Path | str = DEFAULT_DATA_DIR
     checkpoint_dir: Path | str = DEFAULT_CHECKPOINT_DIR
     results_dir: Path | str = DEFAULT_RESULTS_DIR
@@ -116,6 +117,14 @@ class PlasticityProbeConfig:
                 raise ValueError(
                     f"accuracy_thresholds entries must lie in (0, 1], got {thr!r}."
                 )
+        if self.probe_stage_indices is not None:
+            if not self.probe_stage_indices:
+                raise ValueError("probe_stage_indices must not be empty when specified.")
+            for st_idx in self.probe_stage_indices:
+                if isinstance(st_idx, bool) or not isinstance(st_idx, int) or st_idx < 0:
+                    raise ValueError(
+                        f"probe_stage_indices entries must be non-negative ints, got {st_idx!r}."
+                    )
 
     @property
     def resolved_test_batch_size(self) -> int:
@@ -142,6 +151,9 @@ class PlasticityProbeConfig:
             "deterministic": bool(self.deterministic),
             "device": str(self.device),
             "accuracy_thresholds": [float(t) for t in self.accuracy_thresholds],
+            "probe_stage_indices": (
+                None if self.probe_stage_indices is None else [int(i) for i in self.probe_stage_indices]
+            ),
             "data_dir": str(self.data_dir),
             "checkpoint_dir": str(self.checkpoint_dir),
             "results_dir": str(self.results_dir),
@@ -546,12 +558,32 @@ def run_plasticity_probe_experiment(
     probe_meta = probe_task.to_metadata_dict(include_full_transform=False)
 
     def _on_stage_complete(stage: StageSummary) -> None:
+        if (
+            config.probe_stage_indices is not None
+            and stage.stage_index not in config.probe_stage_indices
+        ):
+            return
+
         stage_probe_start = time.perf_counter()
 
-        # Isolate global RNG state so probe training cannot alter subsequent history stages.
+        # Isolate global RNG state (CPU, Python, NumPy, plus MPS/CUDA if available)
+        # so probe runs cannot perturb subsequent history stages.
         py_rng_state = random.getstate()
         np_rng_state = np.random.get_state()
         torch_cpu_rng_state = torch.get_rng_state()
+        mps_rng_state = (
+            torch.mps.get_rng_state()
+            if hasattr(torch, "mps")
+            and hasattr(torch.backends, "mps")
+            and torch.backends.mps.is_available()
+            and hasattr(torch.mps, "get_rng_state")
+            else None
+        )
+        cuda_rng_state = (
+            torch.cuda.get_rng_state_all()
+            if torch.cuda.is_available()
+            else None
+        )
 
         try:
             # Build deterministic probe DataLoaders with identical data order for both conditions.
@@ -606,6 +638,10 @@ def run_plasticity_probe_experiment(
             random.setstate(py_rng_state)
             np.random.set_state(np_rng_state)
             torch.set_rng_state(torch_cpu_rng_state)
+            if mps_rng_state is not None and hasattr(torch.mps, "set_rng_state"):
+                torch.mps.set_rng_state(mps_rng_state)
+            if cuda_rng_state is not None:
+                torch.cuda.set_rng_state_all(cuda_rng_state)
 
         probe_duration = time.perf_counter() - stage_probe_start
         comp = StageProbeComparison(
