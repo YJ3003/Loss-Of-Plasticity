@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 10 — Neuron Activity Diagnostics During Sequential Learning** (observational per-neuron and layer-level hidden ReLU diagnostics across 5 Permuted MNIST stages; redundancy analysis, LoP experiments, and neuron recycling remain planned future milestones).
+**Current Milestone:** **Milestone 11 — Loss-of-Plasticity Measurement Protocol** (isolated history-and-probe protocol comparing experienced checkpoints against freshly initialized reference models on an unseen Permuted MNIST probe task, backed by Git commit traceability; neuron recycling and hardware profiling remain planned future milestones).
 
 ---
 
@@ -23,7 +23,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
 │   ├── milestone_09_20261129T093659Z_seed42/    # Milestone 9 raw/summary JSON & CSV
-│   └── milestone_10_20261129T094848Z_seed42/    # Milestone 10 training + diagnostics outputs
+│   ├── milestone_10_20261129T094848Z_seed42/    # Milestone 10 training + diagnostics outputs
+│   └── milestone_11_20261129T100321Z_seed42/    # Milestone 11 history + probe comparison outputs
 ├── src/                    # Educational/reference NumPy engine (Milestones 1–5)
 │   ├── __init__.py
 │   ├── activations.py      # Element-wise sigmoid implementation
@@ -50,8 +51,9 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   │   └── mlp.py          # Configurable BaselineMLP (784 -> 256 ReLU -> 10 logits)
 │   └── training/
 │       ├── __init__.py
-│       ├── baseline.py     # Single-task SGD + CrossEntropyLoss loop & checkpoints
-│       └── continual.py    # Sequential continual learning loop, eval matrix & forgetting
+│       ├── baseline.py         # Single-task SGD + CrossEntropyLoss loop & checkpoints
+│       ├── continual.py        # Sequential continual learning loop, eval matrix & forgetting
+│       └── plasticity_probe.py # History-and-probe LoP measurement protocol
 ├── experiments/
 │   ├── __init__.py
 │   ├── milestone_01.py     # Seeded 2-3-1 forward-pass demonstration
@@ -63,7 +65,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_07.py     # Train & evaluate BaselineMLP on MNIST (supervised baseline)
 │   ├── milestone_08.py     # Inspect Permuted MNIST continual task sequence (no training)
 │   ├── milestone_09.py     # Sequential Permuted MNIST baseline & forgetting report
-│   └── milestone_10.py     # Sequential Permuted MNIST + neuron activity diagnostics
+│   ├── milestone_10.py     # Sequential Permuted MNIST + neuron activity diagnostics
+│   └── milestone_11.py     # History-and-probe plasticity measurement protocol
 └── tests/
     ├── __init__.py
     ├── test_network.py             # Milestone 1 tests (shapes, math, bounds, determinism)
@@ -79,7 +82,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
     ├── test_tasks.py               # Milestone 8 tests (ContinualTask & TaskSequence)
     ├── test_permuted_mnist.py      # Milestone 8 tests (Permuted MNIST & memory sharing)
     ├── test_sequential_training.py # Milestone 9 tests (sequential loop, matrix, forgetting)
-    └── test_neuron_diagnostics.py  # Milestone 10 tests (activation stats & dormancy)
+    ├── test_neuron_diagnostics.py  # Milestone 10 tests (activation stats & dormancy)
+    └── test_plasticity_probe.py    # Milestone 11 tests (probe isolation, curves & gaps)
 ```
 
 ---
@@ -164,6 +168,12 @@ Run the Milestone 10 sequential Permuted MNIST experiment with observational neu
 
 ```bash
 python3 -m experiments.milestone_10
+```
+
+Run the Milestone 11 history-and-probe plasticity measurement protocol:
+
+```bash
+python3 -m experiments.milestone_11
 ```
 
 Run the full offline unit test suite:
@@ -735,3 +745,22 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
   - These diagnostics do **not** establish loss of plasticity (LoP), nor do they establish a causal relationship between dormant neurons and LoP.
   - Test-set activation diagnostics are strictly observational and must not influence model training.
 - **Tests:** `73` offline unit tests across Milestones 1–10 pass (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+---
+
+## Milestone 11: Loss-of-Plasticity Measurement Protocol (`research/training/plasticity_probe.py`)
+
+### 1. History-and-Probe Protocol
+
+- **History Sequence:** `H0..H4` Permuted MNIST (`history_seed=42`, `5` epochs/task, `784 -> 256 ReLU -> 10`, `SGD(lr=0.05)`).
+- **Probe Task:** Dedicated `permuted_mnist_probe` (`probe_seed=10042`, `sha256=470077d38c94...`) distinct from all 5 history permutations and never used during history training.
+- **Paired Comparison:** After each stage `H_k`, an isolated copy of `H_k`'s checkpoint (`experienced`) and a newly initialized `BaselineMLP` (`fresh_reference`, `fresh_init_seed=42`) are trained independently for `5` epochs on `permuted_mnist_probe` using identical mini-batch order (`probe_seed=10042`). Global RNG states are restored after each stage's probe block so history training is completely unperturbed.
+
+### 2. Pilot Results & Safeguards (`milestone_11_20261129T100321Z_seed42`, `device=mps`)
+
+- **Git traceability:** Launched on clean commit `9a15dec52b8bc38ae1b3d6959cbb183c91b2c921` (`working_tree_clean=True`).
+- **Fresh reference (`seed=42`):** `9.19%` → `97.69%` (`gain=+88.50%`, `final_loss=0.0749`; epochs to `0.90/0.95/0.97` = `1/2/4`).
+- **Experienced probe (`H0..H4`):** Final accuracy `97.86%–98.12%` (`+0.17` to `+0.43 pp` gap vs. fresh; gains `+83.48%`–`+85.96%`; epochs to `0.97` = `2`).
+- **Artifacts:** Saved `raw_metrics.json`, `summary.json`, `probe_learning_curves.csv`, `probe_stage_comparison.csv`, and `accuracy_matrix.csv` under `results/milestone_11_20261129T100321Z_seed42/`.
+- **Scope note:** A positive or negative fixed-budget gap over a short 5-task pilot does not establish or refute general loss of plasticity.
+- **Tests:** `77` offline unit tests across Milestones 1–11 pass (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).

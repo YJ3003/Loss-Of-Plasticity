@@ -103,3 +103,25 @@
   - Saved `neuron_metrics.csv` (`6,400` rows, `1.0M`), `layer_summaries.json` (`44K`), `25` compressed `.npz` activation matrices (`(1000, 256)` `float32`, `13M` total), `raw_metrics.json`, `summary.json`, `accuracy_matrix.csv`, and 5 stage checkpoints under `checkpoints/milestone_10_20261129T094848Z_seed42/`.
 - **Observations & Interpretation Safeguards:** Observed a downward shift in current-task mean activation rate (`0.5189` → `0.3614`) and low operational dormancy (`<= 1.95%`) across this 5-task pilot. Dormancy is not equivalent to redundancy, activation is not equivalent to usefulness, and these observations do not establish loss of plasticity or a causal link between dormancy and LoP.
 - **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`Ran 75 tests in 0.458s` — `73` passed, `2` optional live MNIST tests skipped).
+
+## Milestone 11 — Loss-of-Plasticity Probing Protocol (`experiments/milestone_11.py`)
+
+- **Experiment ID:** `milestone_11_20261129T100321Z_seed42`
+- **Date (UTC):** `2026-11-29T10:03:21Z`
+- **Git Commit & Status at Launch:** `9a15dec52b8bc38ae1b3d6959cbb183c91b2c921` (`working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Objective:** Measure whether 5 stages of sequential Permuted MNIST history (`H0..H4`) alter a network's 5-epoch learning curve on a fixed, previously unseen Permuted MNIST probe task compared to an independently initialized fresh reference model.
+- **Files Created / Modified:** `research/training/plasticity_probe.py`, `research/training/__init__.py`, `research/datasets/permuted_mnist.py`, `research/datasets/__init__.py`, `research/reproducibility.py`, `research/__init__.py`, `experiments/milestone_11.py`, `tests/test_plasticity_probe.py`, `.gitignore`, `results/milestone_11_20261129T100321Z_seed42/*`, `docs/research/methodology.md`, `docs/research/decisions.md`, `docs/EXPERIMENT_LOG.md`, `docs/ROADMAP.md`, `README.md`.
+- **Configuration:** History: `5` tasks × `5` epochs (`history_seed=42`); Probe: `permuted_mnist_probe` (`probe_seed=10042`, `sha256=470077d38c94...`, `probe_epochs=5`); Fresh reference: `fresh_init_seed=42` (`fixed`); Shared: `BaselineMLP(784 -> 256 ReLU -> 10)`, `CrossEntropyLoss`, `SGD(lr=0.05)`, `batch_size=64`, `test_batch_size=256`, `deterministic=True`, `device=mps`.
+- **Verified Results (`results/milestone_11_20261129T100321Z_seed42/`):**
+  - History trajectory matched M9/M10 identically: `final_seen_mean_acc=92.77%`, `mean_forgetting_prior_tasks=+6.25%`.
+  - Fresh reference probe (`seed=42`, identical across stages): `init=9.19%` → `final=97.69%` (`gain=+88.50%`, `final_loss=0.0749`; epochs to `0.90/0.95/0.97` = `1 / 2 / 4`).
+  - Experienced probe (`init -> final | gain | gap vs fresh | epochs to 0.90/0.95/0.97`):
+    - After H0: `14.38% -> 97.92%` (`+83.54%`, gap `+0.23 pp`, epochs `1 / 2 / 2`)
+    - After H1: `14.05% -> 98.12%` (`+84.07%`, gap `+0.43 pp`, epochs `1 / 2 / 2`)
+    - After H2: `11.96% -> 97.92%` (`+85.96%`, gap `+0.23 pp`, epochs `1 / 2 / 2`)
+    - After H3: `14.10% -> 98.05%` (`+83.95%`, gap `+0.36 pp`, epochs `1 / 1 / 2`)
+    - After H4: `14.38% -> 97.86%` (`+83.48%`, gap `+0.17 pp`, epochs `1 / 2 / 2`)
+  - Timings: `history_train=74.18s`, `history_eval=80.91s`, `probe_total=330.15s`.
+  - Saved `raw_metrics.json` (`82K`), `summary.json` (`50K`), `probe_learning_curves.csv` (`11K`, `60` rows), `probe_stage_comparison.csv` (`1.4K`), `accuracy_matrix.csv` (`481B`), and 5 stage checkpoints under `checkpoints/milestone_11_20261129T100321Z_seed42/`.
+- **Observations & Limitations:** Over this short 5-task pilot, the experienced model reached `97.86%–98.12%` on the unseen probe (`+0.17` to `+0.43 pp` above fresh reference) and reached `97%` in `2` epochs vs `4` for fresh, while starting at higher initial probe loss (`3.15` → `5.63` vs `2.32`) and showing smaller raw learning gain (`+83.48%`–`+85.96%` vs `+88.50%`). Neither positive nor negative gaps in a 5-task pilot establish or refute general LoP.
+- **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`Ran 79 tests in 0.488s` — `77` passed, `2` optional live MNIST tests skipped).

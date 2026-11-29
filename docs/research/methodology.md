@@ -49,7 +49,19 @@
   - These diagnostics do **not** establish loss of plasticity (LoP) or any causal link between dormant neurons and LoP.
   - Test-set activation diagnostics are strictly observational and must not influence model training.
 
-## 6. Planned Protocols *(Not Yet Implemented)*
+## 6. Loss-of-Plasticity Probing Protocol (Established in Milestone 11)
 
-- **Redundancy & Plasticity Analysis:** Quantifying pairwise neuron similarity/effective rank on saved activation matrices and measuring LoP over longer or harder task sequences.
+- **Operational Research Question:** *Does accumulated continual-learning history affect a neural network's ability to learn an identical, previously unseen probe task, compared with a freshly initialized model trained under the same conditions?*
+- **History Sequence:** Standard 5-task Permuted MNIST sequence (`H0..H4`, `history_seed=42`, `5` epochs/task, `784 -> 256 ReLU -> 10`, `SGD(lr=0.05)`, `batch_size=64`, `test_batch_size=256`).
+- **Dedicated Probe Task (`permuted_mnist_probe`):** Built via `build_permuted_mnist_probe_task` (`probe_seed=10042`, `sha256=470077d38c94...`), verified distinct from all 5 history permutations, sharing the base MNIST train/test splits and normalization, never included in history training, and held constant across all stages.
+- **Stage-by-Stage Paired Evaluation (`research/training/plasticity_probe.py`):**
+  1. After each history stage `H_k`, save the history checkpoint and preserve global RNG states.
+  2. Load an isolated copy of `H_k`'s checkpoint, attach a fresh `SGD` optimizer, and train for a fixed 5-epoch probe budget (`experienced` condition).
+  3. Independently initialize a brand-new `BaselineMLP` with `fresh_init_seed=42` (`fresh_seed_mode="fixed"`) and train it on the exact same probe task and mini-batch shuffle order (`fresh_reference` condition).
+  4. Record epoch `0..5` frozen `end_of_epoch_eval` train/test loss & accuracy (plus online mini-batch train metrics), learning gain (`final_test_acc - initial_test_acc`), fixed-budget gap (`exp_final_acc - fresh_final_acc`), and predefined threshold attainment (`0.90`, `0.95`, `0.97`, explicitly marked `not_reached` / `null` if unmet).
+- **Interpretive Safeguards:** Neither a negative nor a positive fixed-budget gap in a 5-task pilot proves or disproves LoP in general; learning gain depends on initial accuracy, and probe evaluation is strictly isolated from history training and checkpoint selection.
+
+## 7. Planned Protocols *(Not Yet Implemented)*
+
+- **Long-Horizon LoP & Redundancy Analysis:** Extending sequence length / capacity sweeps, quantifying pairwise neuron redundancy/effective rank, and testing whether dormancy or redundancy correlates with LoP.
 - **Interventions & Hardware Profiling:** Comparing unmitigated SGD against recycling baselines and measuring CPU vs. GPU/MPS wall-clock and memory overhead.

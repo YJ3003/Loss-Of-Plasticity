@@ -52,3 +52,13 @@
 - **Milestone:** 10
 - **Decision:** Save per-neuron records in `diagnostics/neuron_metrics.csv` (`6,400` rows for 5×5×256), layer summaries/metadata in `diagnostics/layer_summaries.json`, and sampled `(1000, 256)` `float32` activation matrices in compressed `.npz` archives (`diagnostics/activations/stage_XX_eval_YY.npz`, git-ignored via `*.npz`).
 - **Rationale:** Supports both immediate tabular tracking of individual neurons across stages/tasks and future offline redundancy/similarity analysis without bloating JSON logs or repository diffs.
+
+## Decision 11 — Fixed Fresh Reference Seed & RNG State Isolation for Probing
+- **Milestone:** 11
+- **Decision:** Keep the fresh reference model initialization seed fixed (`fresh_init_seed=42`, `fresh_seed_mode="fixed"`) across all history stages while instantiating a brand-new `BaselineMLP` and `SGD` optimizer at every stage, and snapshot/restore Python, NumPy, and PyTorch CPU RNG states around each stage's probe block.
+- **Rationale:** Holds the fresh reference baseline constant across stages without reusing trained weights, ensures both conditions see identical probe batch order (`probe_seed=10042`), and guarantees probing has zero effect on subsequent history tasks `H_{k+1}`.
+
+## Decision 12 — Git Repository Initialization & Ignoring Generated Artifacts
+- **Milestone:** 11
+- **Decision:** Initialize Git (`main`) with `data/`, `checkpoints/`, `results/`, `*.npz`, `.venv/`, `__pycache__/`, `*.tmp`, and `*.log` in `.gitignore`, committing code/docs prior to launching `milestone_11` and recording `commit_hash`, `working_tree_clean`, and `changes_present_at_launch` via `get_git_reproducibility_info`.
+- **Rationale:** Enables exact commit-level code traceability for experiments while preserving historical outputs on disk and keeping generated artifacts from dirtying the working tree.

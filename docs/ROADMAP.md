@@ -61,7 +61,11 @@ Evaluate the computational overhead, memory requirements, and execution efficien
 - Implement observational hidden-layer ReLU activity diagnostics (`mean`, population `std`, `activation_rate`, configurable operational dormancy `<= 1%`, min/median/max, nonzero count, and layer summaries) in `research/analysis/neuron_diagnostics.py`.
 - Evaluate stage checkpoints on fixed deterministic `1,000`-sample test subsets per task (`experiments/milestone_10.py`), persisting `neuron_metrics.csv`, `layer_summaries.json`, and compressed `.npz` activation matrices (`1.12%` runtime overhead vs. training) without modifying training behavior.
 
+## Milestone 11: Loss-of-Plasticity Measurement Protocol *(Completed)*
+- Extend Permuted MNIST with a dedicated unseen probe task (`build_permuted_mnist_probe_task`) and initialize clean Git commit/working-tree reproducibility tracking (`get_git_reproducibility_info`).
+- Implement the isolated history-and-probe protocol (`research/training/plasticity_probe.py`, `experiments/milestone_11.py`), comparing experienced stage checkpoints against freshly initialized reference models (`seed=42`) over a fixed 5-epoch budget across `H0..H4`.
+
 ## Planned Future Milestones *(Not Yet Implemented)*
-1. **Milestone 11 — Redundancy & Loss-of-Plasticity Analysis**: Track pairwise neuron redundancy/effective rank and investigate LoP across longer or harder continual learning task sequences.
-2. **Milestone 12 — Redundancy-Aware Neuron Recycling & Hardware Profiling**: Design and evaluate selective reinitialization strategies (comparing against Continual Backpropagation / ReDo) and measure CPU vs. GPU/MPS overhead across widths and batch sizes.
-3. **Milestone 13 — Interactive Visualization Layer**: Connect a lightweight viewer directly to the Python research engine's state snapshots without duplicating model logic.
+1. **Milestone 12 — Extended-Horizon LoP & Redundancy Analysis**: Evaluate longer Permuted MNIST sequences / capacity regimes to observe whether LoP emerges and measure pairwise neuron redundancy/effective rank alongside LoP.
+2. **Milestone 13 — Redundancy-Aware Neuron Recycling & Hardware Profiling**: Design and evaluate selective reinitialization strategies (comparing against Continual Backpropagation / ReDo) and measure CPU vs. GPU/MPS overhead across widths and batch sizes.
+3. **Milestone 14 — Interactive Visualization Layer**: Connect a lightweight viewer directly to the Python research engine's state snapshots without duplicating model logic.
