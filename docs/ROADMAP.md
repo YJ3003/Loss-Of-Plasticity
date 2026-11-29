@@ -65,7 +65,11 @@ Evaluate the computational overhead, memory requirements, and execution efficien
 - Extend Permuted MNIST with a dedicated unseen probe task (`build_permuted_mnist_probe_task`) and initialize clean Git commit/working-tree reproducibility tracking (`get_git_reproducibility_info`).
 - Implement the isolated history-and-probe protocol (`research/training/plasticity_probe.py`, `experiments/milestone_11.py`), comparing experienced stage checkpoints against freshly initialized reference models (`seed=42`) over a fixed 5-epoch budget across `H0..H4`.
 
+## Milestone 12: Plasticity Protocol Validation & Experimental Sensitivity *(Completed)*
+- Audit M9–M11 code and artifacts: fix missing `torch.mps`/`torch.cuda` RNG state restoration in `_on_stage_complete` (`research/training/plasticity_probe.py`), add `probe_stage_indices` filtering, and identify Epoch-5 ceiling saturation plus baseline-capped raw `learning_gain` confounding.
+- Implement formal multi-metric plasticity analysis (`research/analysis/plasticity_metrics.py`) covering trapezoidal AUC, post-start mean accuracy, Epoch-1 & sub-epoch step checks (`evaluate_sub_epoch_probe`), `final_loss`, threshold reach statuses, and small-sample Student-$t$ paired summaries.
+- Execute M12 sensitivity suite (`experiments/milestone_12.py`): budget truncation (`B=1..5`), Epoch-1 sub-epoch probes (`steps 0..938`), capacity stress (`hidden_dim=64`), extended `10`-task history (`H0, H4, H9`), and exploratory `n=3` paired seeds (`42, 43, 44`), documented in [`docs/research/milestone_12_validation_report.md`](research/milestone_12_validation_report.md).
+
 ## Planned Future Milestones *(Not Yet Implemented)*
-1. **Milestone 12 — Extended-Horizon LoP & Redundancy Analysis**: Evaluate longer Permuted MNIST sequences / capacity regimes to observe whether LoP emerges and measure pairwise neuron redundancy/effective rank alongside LoP.
-2. **Milestone 13 — Redundancy-Aware Neuron Recycling & Hardware Profiling**: Design and evaluate selective reinitialization strategies (comparing against Continual Backpropagation / ReDo) and measure CPU vs. GPU/MPS overhead across widths and batch sizes.
-3. **Milestone 14 — Interactive Visualization Layer**: Connect a lightweight viewer directly to the Python research engine's state snapshots without duplicating model logic.
+1. **Milestone 13 — LoP-Inducing Regime Calibration, Redundancy Metrics & Neuron Recycling**: Calibrate an indisputable LoP regime (`20–50+` tasks / `Adam` / non-permuted label or feature shift with `n >= 5` independent seeds), measure neuron redundancy alongside LoP, and evaluate selective recycling baselines (CBP / ReDo) plus CPU vs. GPU/MPS overhead.
+2. **Milestone 14 — Interactive Visualization Layer**: Connect a lightweight viewer directly to the Python research engine's state snapshots without duplicating model logic.

@@ -61,7 +61,17 @@
   4. Record epoch `0..5` frozen `end_of_epoch_eval` train/test loss & accuracy (plus online mini-batch train metrics), learning gain (`final_test_acc - initial_test_acc`), fixed-budget gap (`exp_final_acc - fresh_final_acc`), and predefined threshold attainment (`0.90`, `0.95`, `0.97`, explicitly marked `not_reached` / `null` if unmet).
 - **Interpretive Safeguards:** Neither a negative nor a positive fixed-budget gap in a 5-task pilot proves or disproves LoP in general; learning gain depends on initial accuracy, and probe evaluation is strictly isolated from history training and checkpoint selection.
 
-## 7. Planned Protocols *(Not Yet Implemented)*
+## 7. Protocol Validation & Multi-Metric Plasticity Evaluation (Established in Milestone 12)
 
-- **Long-Horizon LoP & Redundancy Analysis:** Extending sequence length / capacity sweeps, quantifying pairwise neuron redundancy/effective rank, and testing whether dormancy or redundancy correlates with LoP.
-- **Interventions & Hardware Profiling:** Comparing unmitigated SGD against recycling baselines and measuring CPU vs. GPU/MPS wall-clock and memory overhead.
+- **Accelerator RNG State Isolation Fix:** `_on_stage_complete` in `research/training/plasticity_probe.py` saves and restores `torch.mps.get_rng_state()` and `torch.cuda.get_rng_state_all()` alongside Python, NumPy, and CPU Torch RNG states whenever seeding isolated probe runs.
+- **Disambiguated Probe Metrics (`research/analysis/plasticity_metrics.py`):**
+  - **Normalized Trapezoidal AUC:** $\text{AUC}(B) = \frac{1}{B} \sum_{t=0}^{B-1} \frac{a_t + a_{t+1}}{2}$ over probe epochs `0..B`.
+  - **Post-Start Mean Accuracy:** $\frac{1}{B} \sum_{t=1}^{B} a_t$ across epochs `1..B`, removing Epoch-0 baseline distortion (`experienced` Epoch-0 accuracy starts higher at `11.8%–15.1%` while Epoch-0 loss rises from `3.15` to `6.29`, confounding raw `final - initial` gain).
+  - **Early Speed & Sub-Epoch Checkpoints:** `epoch_1_accuracy` and `evaluate_sub_epoch_probe` at mini-batch steps `(0, 25, 50, 100, 200, 400, 938)` to inspect optimization prior to Epoch-5 ceiling compression (`>97.6%`).
+  - **Selective Stage Probing & Multi-Seed Paired Stats:** `probe_stage_indices` restricts expensive probes to chosen checkpoints (e.g., `H0, H4, H9`), and `summarize_paired_differences` computes Student-$t$ `95% CIs` across paired runs while flagging `n < 5` as exploratory only.
+- **Validation Report:** Full audit findings, sensitivity analyses (`width=64`, `10` history tasks, budget truncation `B=1..5`, sub-epoch trajectories), exploratory `n=3` statistics, and pre-M13 requirements are recorded in [`milestone_12_validation_report.md`](milestone_12_validation_report.md).
+
+## 8. Planned Protocols *(Not Yet Implemented)*
+
+- **Indisputable-LoP Calibration & Redundancy Analysis:** Identifying a benchmark/horizon producing sustained negative `exp - fresh` plasticity gaps (e.g., `20–50+` tasks, `Adam`, or non-permuted label/feature shift) and quantifying pairwise neuron redundancy/effective rank alongside LoP.
+- **Interventions & Hardware Profiling:** Comparing unmitigated SGD/Adam against recycling baselines (only on validated LoP-inducing regimes) and measuring CPU vs. GPU/MPS wall-clock and memory overhead.

@@ -125,3 +125,22 @@
   - Saved `raw_metrics.json` (`82K`), `summary.json` (`50K`), `probe_learning_curves.csv` (`11K`, `60` rows), `probe_stage_comparison.csv` (`1.4K`), `accuracy_matrix.csv` (`481B`), and 5 stage checkpoints under `checkpoints/milestone_11_20261129T100321Z_seed42/`.
 - **Observations & Limitations:** Over this short 5-task pilot, the experienced model reached `97.86%–98.12%` on the unseen probe (`+0.17` to `+0.43 pp` above fresh reference) and reached `97%` in `2` epochs vs `4` for fresh, while starting at higher initial probe loss (`3.15` → `5.63` vs `2.32`) and showing smaller raw learning gain (`+83.48%`–`+85.96%` vs `+88.50%`). Neither positive nor negative gaps in a 5-task pilot establish or refute general LoP.
 - **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`Ran 79 tests in 0.488s` — `77` passed, `2` optional live MNIST tests skipped).
+
+---
+
+## Milestone 12 — Plasticity Protocol Validation & Experimental Sensitivity (`experiments/milestone_12.py`)
+
+- **Experiment ID:** `milestone_12_20261129T113816Z_validation`
+- **Date (UTC):** `2026-11-29`
+- **Git Commit:** `0bc42f1553c41296e19e9151250311ebafa05d87` (`main`, `working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Command:** `python3 -m experiments.milestone_12`
+- **Environment:** `Python 3.13.12`, `torch 2.11.0`, `torchvision 0.26.0`, `numpy 2.4.4`, `device=mps`, total runtime `1942.83s`
+- **Code & Audit Changes:** Fixed missing `torch.mps` / `torch.cuda` RNG state save/restore in `_on_stage_complete` (`research/training/plasticity_probe.py`), added `probe_stage_indices` filtering, and created `research/analysis/plasticity_metrics.py` (`compute_curve_metrics`, `compare_probe_curves`, `summarize_across_seeds`, `summarize_paired_differences`, `evaluate_sub_epoch_probe`).
+- **Executed Validation & Sensitivity Experiments:**
+  - **Budget Truncation (`B=1..5` on M11 `seed=42`):** Experienced-minus-fresh accuracy separation compresses from `+1.93 pp` mean (`+1.69` to `+2.30 pp`) at `B=1` down to `+0.28 pp` mean (`+0.17` to `+0.43 pp`) at `B=5`.
+  - **Sub-Epoch Check (`Epoch 1`, `steps 0..938`, `14.67s`):** Within `25` mini-batches (`1,600` samples), `m11_H0` (`85.04%`) and `m11_H4` (`83.24%`) lead `fresh_seed42` (`77.20%`) due to Permuted MNIST warm-start, while `H4` trails `H0` by `-1.80 pp` at `step=25` before converging by `step=400` (`94.76%` vs `94.68%`).
+  - **Capacity Stress (`milestone_12_width64_20261129T113831Z_seed42`, `hidden_dim=64`, `491.17s`):** Mean seen accuracy drops to `82.40%` (`18.57%` prior-task forgetting), Epoch-0 probe loss reaches `5.8928`, and Epoch-5 probe gap narrows from `+0.32 pp` (`H0`) to `+0.00 pp` (`H4`: `97.21%` vs `97.21%` fresh).
+  - **Extended History (`milestone_12_hist10_20261129T114642Z_seed42`, `10` tasks, `w=256`, probing `H0, H4, H9`, `508.72s`):** Mean seen accuracy drops to `79.68%` (`20.12%` forgetting), Epoch-0 probe loss reaches `6.2942` (`H9`), and `H0`/`H4` match M11 (`97.92%`, `97.86%`) before shrinking to `+0.09 pp` at `H9` (`97.78%` vs `97.69%`, `final_loss=0.0701` vs `0.0749`).
+  - **Exploratory Multi-Seed Paired Runs (`n=3` seeds: M11 `42` + M12 `43` `465.52s` & `44` `462.36s`, `probe_seed=10042`):** Across `n=3` at `H4` (`exp - fresh`), `epoch1_accuracy_pct = +1.61 ± 0.66 pp`, `auc_accuracy_pct = +0.97 ± 0.35 pp`, `final_accuracy_pct = +0.23 ± 0.05 pp`, `final_loss = -0.0116 ± 0.0024`, and `learning_gain_pct = -2.06 ± 2.58 pp` (baseline-capped confound). With `n=3`, results are strictly exploratory (`no statistical significance claimed`).
+- **Artifacts Saved:** `results/milestone_12_20261129T113816Z_validation/` (`raw_metrics.json`, `budget_sensitivity.csv`, `sub_epoch_probe.csv`, `sensitivity_comparison.csv`, `multiseed_paired_summary.csv`), 4 sub-experiment bundles under `results/milestone_12_*`, and [`docs/research/milestone_12_validation_report.md`](research/milestone_12_validation_report.md).
+- **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`82` offline tests passed across Milestones 1–12; `2` optional live MNIST tests skipped unless `RUN_MNIST_INTEGRATION=1`).

@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 11 — Loss-of-Plasticity Measurement Protocol** (isolated history-and-probe protocol comparing experienced checkpoints against freshly initialized reference models on an unseen Permuted MNIST probe task, backed by Git commit traceability; neuron recycling and hardware profiling remain planned future milestones).
+**Current Milestone:** **Milestone 12 — Plasticity Protocol Validation & Experimental Sensitivity** (rigorous audit of M9–M11, accelerator RNG restoration fix, disambiguated multi-metric plasticity analysis framework, sub-epoch and budget/capacity/10-task sensitivity experiments, and exploratory `n=3` paired seed validation; neuron recycling remains deferred to Milestone 13 once an LoP-inducing regime is calibrated).
 
 ---
 
@@ -19,12 +19,14 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   └── research/
 │       ├── decisions.md         # Chronological implementation & research decisions
 │       ├── methodology.md       # Evolving benchmark & evaluation protocols
+│       ├── milestone_12_validation_report.md # M12 audit, sensitivity & protocol assessment
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
 │   ├── milestone_09_20261129T093659Z_seed42/    # Milestone 9 raw/summary JSON & CSV
 │   ├── milestone_10_20261129T094848Z_seed42/    # Milestone 10 training + diagnostics outputs
-│   └── milestone_11_20261129T100321Z_seed42/    # Milestone 11 history + probe comparison outputs
+│   ├── milestone_11_20261129T100321Z_seed42/    # Milestone 11 history + probe comparison outputs
+│   └── milestone_12_20261129T113816Z_validation/# Milestone 12 audit & sensitivity outputs
 ├── src/                    # Educational/reference NumPy engine (Milestones 1–5)
 │   ├── __init__.py
 │   ├── activations.py      # Element-wise sigmoid implementation
@@ -40,7 +42,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── reproducibility.py  # Seed management, CUDA/MPS/CPU fallback, device sync
 │   ├── analysis/
 │   │   ├── __init__.py
-│   │   └── neuron_diagnostics.py # Observational hidden-layer ReLU activity diagnostics
+│   │   ├── neuron_diagnostics.py # Observational hidden-layer ReLU activity diagnostics
+│   │   └── plasticity_metrics.py # AUC, post-start mean, sub-epoch & paired seed stats
 │   ├── datasets/
 │   │   ├── __init__.py
 │   │   ├── mnist.py          # Configurable torchvision MNIST dataset & DataLoader pipeline
@@ -66,7 +69,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_08.py     # Inspect Permuted MNIST continual task sequence (no training)
 │   ├── milestone_09.py     # Sequential Permuted MNIST baseline & forgetting report
 │   ├── milestone_10.py     # Sequential Permuted MNIST + neuron activity diagnostics
-│   └── milestone_11.py     # History-and-probe plasticity measurement protocol
+│   ├── milestone_11.py     # History-and-probe plasticity measurement protocol
+│   └── milestone_12.py     # Protocol validation, sensitivity sweeps & multi-seed runs
 └── tests/
     ├── __init__.py
     ├── test_network.py             # Milestone 1 tests (shapes, math, bounds, determinism)
@@ -83,7 +87,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
     ├── test_permuted_mnist.py      # Milestone 8 tests (Permuted MNIST & memory sharing)
     ├── test_sequential_training.py # Milestone 9 tests (sequential loop, matrix, forgetting)
     ├── test_neuron_diagnostics.py  # Milestone 10 tests (activation stats & dormancy)
-    └── test_plasticity_probe.py    # Milestone 11 tests (probe isolation, curves & gaps)
+    ├── test_plasticity_probe.py    # Milestone 11 tests (probe isolation, curves & gaps)
+    └── test_plasticity_metrics.py  # Milestone 12 tests (AUC, sub-epoch, CI & stage filter)
 ```
 
 ---
@@ -764,3 +769,21 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
 - **Artifacts:** Saved `raw_metrics.json`, `summary.json`, `probe_learning_curves.csv`, `probe_stage_comparison.csv`, and `accuracy_matrix.csv` under `results/milestone_11_20261129T100321Z_seed42/`.
 - **Scope note:** A positive or negative fixed-budget gap over a short 5-task pilot does not establish or refute general loss of plasticity.
 - **Tests:** `77` offline unit tests across Milestones 1–11 pass (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+---
+
+## Milestone 12: Plasticity Protocol Validation & Experimental Sensitivity (`research/analysis/plasticity_metrics.py`)
+
+### 1. Audit & Metrics Framework
+
+- **Code & Protocol Audit:** Fixed missing `torch.mps` / `torch.cuda` RNG save/restore in `_on_stage_complete` (`research/training/plasticity_probe.py`), added `probe_stage_indices` selection, and verified checkpoint/history isolation across M9–M11.
+- **Disambiguated Metrics (`research/analysis/plasticity_metrics.py`):** Normalized trapezoidal `auc_accuracy`, `post_start_mean_accuracy` (excluding Epoch-0 baseline shifts), `epoch_1_accuracy`, `evaluate_sub_epoch_probe` (`steps 0..938`), `final_loss`, `not_reached`-safe `epochs_to_threshold`, and Student-$t$ paired seed summaries (explicitly flagged exploratory for `n < 5`).
+
+### 2. Validation & Sensitivity Findings (`milestone_12_20261129T113816Z_validation`, `device=mps`)
+
+- **Budget Truncation (`B=1..5` on M11 `seed=42`):** Experienced-minus-fresh accuracy separation compresses from `+1.93 pp` mean (`B=1`) down to `+0.28 pp` mean (`B=5`), exposing strong Epoch-5 ceiling saturation.
+- **Sub-Epoch Check (`steps 0..938`):** Both `m11_H0` (`85.04%`) and `m11_H4` (`83.24%`) exceed `fresh_seed42` (`77.20%`) within `25` mini-batches, while `H4` exhibits a transient `-1.80 pp` early lag vs. `H0` at `step=25` that disappears by `step=400`.
+- **Sensitivity Runs (`seed=42`):** Tightening capacity (`hidden_dim=64`, `5` tasks) triples prior-task forgetting (`6.25% -> 18.57%`) and shrinks `H4` Epoch-5 probe gap to `+0.00 pp`; extending history (`10` tasks, `w=256`, probing `H0, H4, H9`) raises forgetting to `20.12%` and narrows `H9` probe gap to `+0.09 pp` while Epoch-0 probe loss climbs to `6.2942`.
+- **Exploratory Multi-Seed Pairs (`n=3`: `seeds 42, 43, 44`, `probe_seed=10042`):** At `H4` (`exp - fresh`), `epoch1_accuracy_pct = +1.61 ± 0.66 pp`, `auc_accuracy_pct = +0.97 ± 0.35 pp`, `final_accuracy_pct = +0.23 ± 0.05 pp`, `final_loss = -0.0116 ± 0.0024`, and `learning_gain_pct = -2.06 ± 2.58 pp` (baseline-capped confound; `n=3` is exploratory only, no significance claimed).
+- **Report:** Full validation report in [`docs/research/milestone_12_validation_report.md`](docs/research/milestone_12_validation_report.md).
+- **Tests:** `82` offline unit tests across Milestones 1–12 pass (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).

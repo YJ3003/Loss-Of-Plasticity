@@ -62,3 +62,13 @@
 - **Milestone:** 11
 - **Decision:** Initialize Git (`main`) with `data/`, `checkpoints/`, `results/`, `*.npz`, `.venv/`, `__pycache__/`, `*.tmp`, and `*.log` in `.gitignore`, committing code/docs prior to launching `milestone_11` and recording `commit_hash`, `working_tree_clean`, and `changes_present_at_launch` via `get_git_reproducibility_info`.
 - **Rationale:** Enables exact commit-level code traceability for experiments while preserving historical outputs on disk and keeping generated artifacts from dirtying the working tree.
+
+## Decision 13 — Accelerator RNG State Isolation & Multi-Metric Plasticity Framework
+- **Milestone:** 12
+- **Decision:** Save and restore `torch.mps` / `torch.cuda` RNG states around isolated stage probes in `research/training/plasticity_probe.py`, add `probe_stage_indices` for targeted long-horizon probing, and adopt `research/analysis/plasticity_metrics.py` (`post_start_mean_accuracy`, normalized trapezoidal `auc_accuracy`, sub-epoch batch checks, `final_loss`, and explicit `not_reached` threshold comparisons) as primary metrics over baseline-capped `learning_gain`.
+- **Rationale:** M12 auditing revealed Epoch-0 initial-accuracy/loss shifts confound `final - initial` gain (`-2.06 ± 2.58 pp` despite faster adaptation and lower final loss), Epoch-5 probes compress near `97.7%–98.1%`, and accelerator RNG state was previously unsaved across probes.
+
+## Decision 14 — Gate Milestone 13 Interventions Behind an LoP-Inducing Regime
+- **Milestone:** 12
+- **Decision:** Defer neuron recycling / Continual Backpropagation (CBP) interventions until experiments target a regime with clear unmitigated plasticity loss, rather than M11's 5-task `width=256` Permuted MNIST pilot where experienced checkpoints remain `>=` fresh (`+0.23 ± 0.05 pp` across `n=3` seeds at `H4`).
+- **Rationale:** Evaluating recycling when the baseline experiences no net accuracy deficit cannot measure plasticity recovery. M12 sensitivity runs confirm increasing forgetting (`18.57%` at `width=64`; `20.12%` at `10` tasks) monotonically shrinks the probe lead (`-> +0.00 pp` and `+0.09 pp`).
