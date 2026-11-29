@@ -1,0 +1,67 @@
+# Project Roadmap
+
+Research investigation into **neuron redundancy** and **loss of plasticity** in continual learning.
+
+## Research Objectives
+
+### Research Objective 1 — Learning Dynamics
+Investigate loss of plasticity during continual learning, neuron dormancy and redundancy, and whether redundancy-aware neuron recycling can help retain learning capacity.
+
+### Research Objective 2 — Hardware Efficiency Analysis
+Evaluate the computational overhead, memory requirements, and execution efficiency of the proposed neuron recycling mechanism across CPU and GPU architectures, investigating its scalability with model size and batch size.
+
+> **Status Note:** Neither Research Objective 1 nor Research Objective 2 has been experimentally validated yet. Milestones 1–8 build the mathematical reference engine, PyTorch training pipeline, and continual-learning task framework required for upcoming empirical experiments.
+
+## Milestone 1: Transparent Neural Network From Scratch *(Completed)*
+- Build a deterministic `2 -> 3 -> 1` Multi-Layer Perceptron using only Python and NumPy.
+- Expose all network parameters (`W1`, `b1`, `W2`, `b2`) and forward-pass tensors (`X`, `Z1`, `A1`, `Z2`, `Y_hat`) programmatically.
+- Provide readable inspection utilities decoupled from the mathematical model.
+- Establish unit tests and educational documentation.
+
+## Milestone 2: Loss Functions *(Completed)*
+- Implement Mean Squared Error (MSE) and Binary Cross-Entropy (BCE) manually using NumPy in `src/losses.py`, independent of `TransparentMLP`.
+- Handle BCE numerical edge cases via safe probability clipping (`[eps, 1 - eps]`).
+- Evaluate per-example and dataset-average losses on a labelled binary dataset without updating network weights.
+
+## Milestone 3: Backpropagation and Gradient Calculation *(Completed)*
+- Implement manual chain-rule backpropagation for sigmoid + BCE in `src/backpropagation.py`, exposing `dW1`, `db1`, `dW2`, `db2` (plus intermediate errors `dZ2`, `dA1`, `dZ1`) with consistent batch averaging.
+- Extend `src/inspect_network.py` to display gradient shapes, per-neuron/connection breakdowns, and numerical gradient-check reports.
+- Implement central finite-difference numerical gradient checking across all 13 trainable parameters with strict tolerances and automatic parameter restoration.
+
+## Milestone 4: Gradient Descent and Training Loop *(Completed)*
+- Implement `GradientDescentOptimizer` in `src/optimizers.py` applying `parameter -= learning_rate * gradient` to `W1`, `b1`, `W2`, and `b2`.
+- Implement the reusable full-batch `train(...)` loop in `src/training.py` recording post-update loss, accuracy, gradient norms, and independent parameter snapshots.
+- Validate end-to-end learning on the synthetic XOR problem (`experiments/milestone_04.py`).
+
+## Milestone 5: General-Purpose Neuron Activity Analysis Infrastructure *(Completed)*
+- Implement architecture-independent activation statistics (`mean`, `std`, `min`, `max`, `active_fraction`) and $H \times H$ pairwise similarity matrices (`cosine_similarity`, `pearson_correlation`) in `src/neuron_analysis.py`.
+- Handle zero-norm vectors and constant vectors cleanly using `NaN` for undefined entries while enforcing exact symmetry and independent array copies.
+- Provide `analyze_mlp_activations` integration and verify scalability across `256+` hidden neurons without making redundancy claims on toy networks.
+
+## Milestone 6: PyTorch Research Environment and MNIST Data Pipeline *(Completed)*
+- Add `requirements.txt` and organize the separate `research/` PyTorch engine while keeping `src/` intact as the NumPy reference implementation.
+- Implement `research/reproducibility.py` for cross-library seeding (`random`, `numpy`, `torch`) and CUDA/MPS/CPU fallback.
+- Implement `research/datasets/mnist.py` for configurable, normalized MNIST loading and inspect dataset statistics in `experiments/milestone_06.py` without training.
+
+## Milestone 7: PyTorch MLP Baseline Training on MNIST *(Completed)*
+- Implement configurable `BaselineMLP` (`784 -> 256 ReLU -> 10` logits) in `research/models/mlp.py`.
+- Implement reusable SGD + `CrossEntropyLoss` training, `no_grad` evaluation, GPU-synchronized epoch timings, and portable `weights_only=True` checkpointing in `research/training/baseline.py`.
+- Validate conventional single-task supervised learning on MNIST (`experiments/milestone_07.py`), reaching `97.70%` test accuracy in 5 epochs on `mps`.
+
+## Milestone 8: Continual Learning Task Framework *(Completed)*
+- Implement benchmark-agnostic `ContinualTask` and `TaskSequence` abstractions in `research/datasets/tasks.py`.
+- Implement zero-copy, reproducible Permuted MNIST task generation (`PermutedImageDataset`, `PermutedMNISTConfig`, `build_permuted_mnist`) in `research/datasets/permuted_mnist.py` with SHA-256 permutation tracking.
+- Validate task consistency, reproducibility, and memory sharing in `experiments/milestone_08.py` (saving `results/milestone_08_task_inspection.json`) and initialize structured records under `docs/research/`.
+
+## Milestone 9: Sequential Continual Learning Baseline *(Completed)*
+- Implement sequential training, cross-task evaluation, descriptive forgetting analysis ($F_i = \max_{k \ge i} A_{k,i} - A_{T,i}$), per-stage checkpointing, and non-overwriting raw/summary JSON + CSV logging in `research/training/continual.py`.
+- Run 5-task Permuted MNIST sequential baseline (`experiments/milestone_09.py`) on `mps`, establishing cross-task accuracy (`92.77%` final mean) and prior-task mean forgetting (`+6.25%`) without resetting parameters or introducing plasticity/recycling interventions.
+
+## Milestone 10: Neuron Activity Diagnostics During Sequential Learning *(Completed)*
+- Implement observational hidden-layer ReLU activity diagnostics (`mean`, population `std`, `activation_rate`, configurable operational dormancy `<= 1%`, min/median/max, nonzero count, and layer summaries) in `research/analysis/neuron_diagnostics.py`.
+- Evaluate stage checkpoints on fixed deterministic `1,000`-sample test subsets per task (`experiments/milestone_10.py`), persisting `neuron_metrics.csv`, `layer_summaries.json`, and compressed `.npz` activation matrices (`1.12%` runtime overhead vs. training) without modifying training behavior.
+
+## Planned Future Milestones *(Not Yet Implemented)*
+1. **Milestone 11 — Redundancy & Loss-of-Plasticity Analysis**: Track pairwise neuron redundancy/effective rank and investigate LoP across longer or harder continual learning task sequences.
+2. **Milestone 12 — Redundancy-Aware Neuron Recycling & Hardware Profiling**: Design and evaluate selective reinitialization strategies (comparing against Continual Backpropagation / ReDo) and measure CPU vs. GPU/MPS overhead across widths and batch sizes.
+3. **Milestone 13 — Interactive Visualization Layer**: Connect a lightweight viewer directly to the Python research engine's state snapshots without duplicating model logic.

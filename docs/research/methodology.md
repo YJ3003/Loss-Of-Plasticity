@@ -1,0 +1,55 @@
+# Experimental Methodology (Evolving)
+
+## 1. Dual-Engine Research Architecture
+
+- **Transparent Reference Engine (`src/`):** Pure Python + NumPy implementation of forward propagation, MSE/BCE losses, manual chain-rule backpropagation, numerical gradient checking, vanilla gradient descent, and general-purpose activation statistics/similarity matrices. Preserved intact as an exact mathematical reference.
+- **PyTorch Research Engine (`research/`):** Scalable training, dataset, reproducibility, and continual-learning benchmark infrastructure supporting CPU and Apple Silicon MPS (plus CUDA where available).
+
+## 2. Reproducibility Protocol
+
+- Fixed 32-bit integer seeds configured via `research.reproducibility.set_seed` across Python `random`, NumPy, and PyTorch.
+- Deterministic PyTorch algorithm mode (`warn_only=True`) enabled by default for single-machine repeatability, acknowledging that bit-exact reproducibility across distinct hardware backends or software versions is not guaranteed.
+- Device selection (`auto` -> CUDA -> MPS -> CPU) paired with explicit device synchronization (`synchronize_device`) around timed training/evaluation blocks.
+
+## 3. Continual Learning Task Protocol (Established in Milestone 8)
+
+### Permuted MNIST (`research/datasets/permuted_mnist.py`)
+
+- **Base Dataset:** Conventional MNIST split (`60,000` train / `10,000` test, `10` classes `0..9`), normalized with `mean=(0.1307,)`, `std=(0.3081,)`.
+- **Task Sequence (`TaskSequence` of `ContinualTask`):**
+  - **Task 0:** Unpermuted original MNIST pixel ordering (`identity` permutation `[0, ..., 783]`).
+  - **Tasks `1 .. T-1`:** Fixed random permutations over the `784` pixel indices generated deterministically from `np.random.SeedSequence([seed, task_index, salt])` and verified distinct across all tasks via SHA-256 permutation digests.
+  - **Consistency:** Both training and test datasets for task `t` share the exact same permutation index tensor and reference the shared base MNIST datasets without duplicating pixel data in memory.
+  - **Labels:** Unchanged (`0..9`) across all tasks.
+
+## 4. Sequential Continual Learning Baseline Protocol (Established in Milestone 9)
+
+- **Purpose:** Establish a conventional sequential-learning baseline on Permuted MNIST before introducing neuron-level diagnostics, loss-of-plasticity (LoP) metrics, or neuron recycling.
+- **Model & Initialization:** Fresh `BaselineMLP` (`784 -> 256 ReLU -> 10` logits) initialized with `seed=42`, trained with `nn.CrossEntropyLoss` and `torch.optim.SGD(lr=0.05)` (`batch_size=64`, `test_batch_size=256`, `epochs_per_task=5`, `num_tasks=5`). Neither model parameters nor optimizer are reset between tasks.
+- **Metric Consistency:** Every epoch evaluates `train_loss` and `train_accuracy` using `evaluate_model` (`eval()` + `torch.no_grad()`) on the frozen end-of-epoch weights (`end_of_epoch_eval`), matching the exact model state used for `test_loss` and `test_accuracy` while also preserving `online_train_loss` and `online_train_accuracy` from `train_one_epoch`. Training throughput (`train_samples / train_duration_sec`) strictly excludes evaluation time.
+- **Cross-Task Evaluation & Accuracy Matrix:** After completing each training stage $k \in \{0, \dots, T-1\}$, the model is evaluated on all task test sets $i \in \{0, \dots, T-1\}$ producing $A_{k, i}$ and $L_{k, i}$, explicitly tagged as `"past"` ($i < k$), `"current"` ($i = k$), or `"future"` ($i > k$). Future unseen task scores are never interpreted as retention.
+- **Descriptive Forgetting Metric:** For each task $i$:
+  $$F_i = \max_{k \in \{i, \dots, T-1\}} A_{k, i} - A_{T-1, i}$$
+  Reported per task and averaged across prior tasks $0 \dots T-2$ (`mean_forgetting_prior_tasks`). This measures descriptive retention/forgetting only and is **not** a measure of loss of plasticity.
+
+## 5. Observational Neuron Activity Diagnostics Protocol (Established in Milestone 10)
+
+- **Purpose:** Instrument hidden-layer ReLU activity (`784 -> 256 -> 10`) across sequential Permuted MNIST stages without modifying training behavior, parameters, gradients, or optimizer state.
+- **Diagnostic Sampling:** Before training, `sample_diagnostic_indices` selects a fixed deterministic subset of `1,000` test examples per task (using `np.random.default_rng(np.random.SeedSequence([sampling_seed, task_index]))` without replacement, sorted ascending). Labels are never used in diagnostics, and diagnostic examples are never used for training.
+- **Checkpoint-Based Extraction:** After each completed stage $k$, the saved stage checkpoint is loaded into `eval()` + `torch.no_grad()` mode (`collect_hidden_activations` via a temporary forward hook on `model.activation`) and evaluated on the diagnostic subsets of all 5 tasks (past, current, and future). Future-task diagnostics are strictly observational and never influence training or checkpoint selection.
+- **Per-Neuron & Layer Definitions (`research/analysis/neuron_diagnostics.py`):**
+  - Mean activation: $\mu_j = \frac{1}{N}\sum_{n=1}^N A_{n,j}$
+  - Population standard deviation (`ddof=0`): $\sigma_j = \sqrt{\frac{1}{N}\sum_{n=1}^N (A_{n,j} - \mu_j)^2}$
+  - Activation rate: $r_j = \frac{1}{N}\sum_{n=1}^N \mathbf{1}[A_{n,j} > 0]$
+  - Operational dormancy indicator: $d_j = \mathbf{1}[r_j \le \tau]$ with default $\tau = 0.01$ (`1%`, configurable)
+  - Additional stats: nonzero count, min, median, max activation, plus layer-level dormant count/percentage and distributions.
+- **Interpretive Safeguards:**
+  - Dormancy is an operational criterion and is **not** equivalent to redundancy.
+  - Activation is **not** equivalent to functional usefulness.
+  - These diagnostics do **not** establish loss of plasticity (LoP) or any causal link between dormant neurons and LoP.
+  - Test-set activation diagnostics are strictly observational and must not influence model training.
+
+## 6. Planned Protocols *(Not Yet Implemented)*
+
+- **Redundancy & Plasticity Analysis:** Quantifying pairwise neuron similarity/effective rank on saved activation matrices and measuring LoP over longer or harder task sequences.
+- **Interventions & Hardware Profiling:** Comparing unmitigated SGD against recycling baselines and measuring CPU vs. GPU/MPS wall-clock and memory overhead.

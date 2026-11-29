@@ -1,0 +1,105 @@
+# Experiment Log
+
+## Milestone 01 — Baseline Transparent Forward Pass (`experiments/milestone_01.py`)
+
+- **Date:** 2026-11-25
+- **Architecture:** `2 -> 3 -> 1` MLP with sigmoid activations (`TransparentMLP`, `seed=42`)
+- **Objective:** Verify deterministic initialization, exact parameter dimensions, programmatic inspection of all forward-pass tensors, and numerical correctness of `Z1`, `A1`, `Z2`, and `Y_hat`.
+- **Example Input:** `X = [[0.8, -0.4]]`
+- **Status:** Implemented and verified via `experiments/milestone_01.py` and `tests/test_network.py`.
+
+## Milestone 02 — Loss Function Evaluation (`experiments/milestone_02.py`)
+
+- **Date:** 2026-11-25
+- **Architecture:** `2 -> 3 -> 1` MLP with sigmoid activations (`TransparentMLP`, `seed=42`, untrained)
+- **Objective:** Evaluate Mean Squared Error (MSE) and Binary Cross-Entropy (BCE) per sample and across a 6-example labelled 2D binary dataset without modifying any weights.
+- **Status:** Implemented and verified via `experiments/milestone_02.py` and `tests/test_losses.py`.
+
+## Milestone 03 — Manual Backpropagation & Gradient Check (`experiments/milestone_03.py`)
+
+- **Date:** 2026-11-25
+- **Architecture:** `2 -> 3 -> 1` MLP with sigmoid activations (`TransparentMLP`, `seed=42`, untrained)
+- **Objective:** Compute analytical BCE gradients (`dW1`, `db1`, `dW2`, `db2`) via the chain rule on the 6-example dataset and verify all 13 trainable parameters with central finite-difference numerical gradient checking (`epsilon=1e-6`).
+- **Status:** Implemented and verified via `experiments/milestone_03.py` and `tests/test_backpropagation.py`.
+
+## Milestone 04 — Gradient Descent Validation on XOR (`experiments/milestone_04.py`)
+
+- **Date:** 2026-11-25
+- **Architecture:** `2 -> 3 -> 1` MLP with sigmoid activations (`TransparentMLP`, `seed=42`)
+- **Configuration:** Full-batch gradient descent (`learning_rate=1.0`, `epochs=5000`, `threshold=0.5`, `snapshot_interval=1000`)
+- **Objective:** Educational implementation validation confirming that forward pass, BCE loss, manual backpropagation, and gradient descent solve XOR end-to-end (not a benchmark or research claim).
+- **Status:** Implemented and verified via `experiments/milestone_04.py`, `tests/test_optimizers.py`, and `tests/test_training.py`.
+
+## Milestone 05 — Neuron Analysis Mathematical Demonstration (`experiments/milestone_05.py`)
+
+- **Date:** 2026-11-25
+- **Scope:** Architecture-independent mathematical verification on manually constructed activation matrices (identical, opposite, shifted-magnitude, zero-norm, and constant vectors). Not an empirical redundancy study.
+- **Status:** Implemented and verified via `experiments/milestone_05.py` and `tests/test_neuron_analysis.py` (including 256-neuron matrix verification).
+
+## Milestone 06 — PyTorch Environment & MNIST Pipeline Inspection (`experiments/milestone_06.py`)
+
+- **Date:** 2026-11-29
+- **Environment:** PyTorch `2.11.0`, torchvision `0.26.0`, Apple Silicon MPS available (`mps: True`, `cuda: False`, selected device `mps`), `seed=42`, `deterministic=True`.
+- **Dataset Inspection:** Downloaded MNIST to `data/` (`60,000` train / `10,000` test, `10` classes `0..9`, image shape `(1, 28, 28)` `float32`, normalized with `mean=(0.1307,)`, `std=(0.3081,)` -> train range `[-0.4242, +2.8215]`, train mean `-0.0001`, train std `1.0000`). No model training performed.
+- **Status:** Implemented and verified via `experiments/milestone_06.py`, `tests/test_reproducibility.py`, and `tests/test_mnist_pipeline.py`.
+
+## Milestone 07 — PyTorch Baseline MLP on MNIST (`experiments/milestone_07.py`)
+
+- **Date:** 2026-11-29
+- **Architecture:** `BaselineMLP` (`784 -> 256 ReLU -> 10`, `203,530` parameters)
+- **Configuration:** `SGD(lr=0.05)`, `CrossEntropyLoss`, `epochs=5`, `batch_size=64`, `test_batch_size=256`, `seed=42`, `deterministic=True`, `device=mps`
+- **Results:** Initial `train_loss=2.3194` (`14.64%`), `test_loss=2.3185` (`14.54%`) -> Final `train_loss=0.0661` (`98.13%`), `test_loss=0.0751` (`97.70%`); `total_train_time=14.464s` (`20,740.7 samples/s`), `total_eval_time=5.167s`, `total_elapsed=19.631s`.
+- **Checkpoint:** Saved to `checkpoints/milestone_07_mnist_mlp.pt` (`799K`, git-ignored).
+- **Status:** Implemented and verified via `experiments/milestone_07.py`, `tests/test_baseline_model.py`, and `tests/test_baseline_training.py`.
+
+## Milestone 08 — Continual Learning Task Framework & Permuted MNIST (`experiments/milestone_08.py`)
+
+- **Date:** 2026-11-29
+- **Objective:** Build benchmark-agnostic continual learning task/stream abstractions (`ContinualTask`, `TaskSequence`) and a reproducible, zero-copy Permuted MNIST task generator (`PermutedImageDataset`, `build_permuted_mnist`), without training or measuring plasticity yet.
+- **Implementation Summary:**
+  - Added `research/datasets/tasks.py` for validated task and sequence containers extensible to class-split benchmarks.
+  - Added `research/datasets/permuted_mnist.py` using index-based pixel permutations derived from `np.random.SeedSequence([seed, task_index, salt])` with Task `0` fixed to identity and SHA-256 uniqueness enforcement across tasks.
+  - Added `experiments/milestone_08.py`, `tests/test_tasks.py`, `tests/test_permuted_mnist.py`, and structured research docs under `docs/research/`.
+- **Files Created / Modified:** `research/datasets/tasks.py`, `research/datasets/permuted_mnist.py`, `research/datasets/__init__.py`, `experiments/milestone_08.py`, `tests/test_tasks.py`, `tests/test_permuted_mnist.py`, `docs/research/research_question.md`, `docs/research/methodology.md`, `docs/research/decisions.md`, `results/milestone_08_task_inspection.json`, `README.md`, `docs/ROADMAP.md`, `docs/EXPERIMENT_LOG.md`.
+- **Configuration & Seeds:** `benchmark=PermutedMNIST`, `num_tasks=5` (`permuted_mnist_task_00`..`04`), `seed=42`, `normalize=True` (`mean=(0.1307,)`, `std=(0.3081,)`), `data_dir=data/`.
+- **Environment:** Python `3.13.12`, NumPy `2.4.4`, PyTorch `2.11.0`, torchvision `0.26.0`, macOS Apple Silicon (`mps` available, `cuda=False`).
+- **Verification Findings (`python3 -m experiments.milestone_08`):**
+  - All 9 runtime checks passed: Task 0 identity (`784` fixed points, `sha256=b608df37c700...`), distinct non-identity permutations for Tasks 1–4 (`fixed_pts` = `0, 0, 0, 3`), exact reproducibility across runs, different permutations for `seed=43`, identical train/test permutations per task, preserved `(1, 28, 28)` `float32` shape/dtype and integer labels `0..9`, and shared base MNIST dataset references without copying images.
+  - Saved structured report to `results/milestone_08_task_inspection.json`.
+- **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`Ran 66 tests in 0.331s` — `64` passed, `2` optional `RUN_MNIST_INTEGRATION=1` tests skipped); live Permuted MNIST check `RUN_MNIST_INTEGRATION=1 python3 -m unittest tests.test_permuted_mnist -v` also verified.
+- **Decisions & Limitations:** Used index-based permutation wrappers sharing base MNIST datasets rather than dense `784x784` matrices or full image copies; sequential continual training, plasticity loss, and hardware overhead benchmarks are not yet implemented.
+
+## Milestone 09 — Sequential Continual Learning Baseline on Permuted MNIST (`experiments/milestone_09.py`)
+
+- **Experiment ID:** `milestone_09_20261129T093659Z_seed42`
+- **Date (UTC):** `2026-11-29T09:36:59Z`
+- **Git Commit:** `unavailable (not a git repository or git unavailable)`
+- **Objective:** Establish a conventional sequential supervised baseline across 5 Permuted MNIST tasks without resetting parameters between tasks, measuring cross-task accuracy and descriptive forgetting (not loss of plasticity or recycling).
+- **Files Created / Modified:** `research/training/continual.py`, `research/training/__init__.py`, `experiments/milestone_09.py`, `tests/test_sequential_training.py`, `results/milestone_09_20261129T093659Z_seed42/*`, `docs/research/methodology.md`, `docs/research/decisions.md`, `docs/EXPERIMENT_LOG.md`, `docs/ROADMAP.md`, `README.md`.
+- **Configuration & Seed:** `BaselineMLP(784 -> 256 ReLU -> 10)` fresh initialization, `CrossEntropyLoss`, `SGD(lr=0.05)`, `num_tasks=5`, `epochs_per_task=5`, `batch_size=64`, `test_batch_size=256`, `seed=42`, `deterministic=True`, `eval_train_end_of_epoch=True`.
+- **Environment & Device:** Python `3.13.12`, NumPy `2.4.4`, PyTorch `2.11.0`, torchvision `0.26.0`, macOS Apple Silicon (`device=mps`, `cuda=False`).
+- **Verified Results (`results/milestone_09_20261129T093659Z_seed42/summary.json`):**
+  - Immediate post-task test accuracy on each newly trained task: T0 `97.69%`, T1 `97.80%`, T2 `97.90%`, T3 `97.79%`, T4 `97.66%`.
+  - Final Stage 4 accuracy across Tasks 0..4: `82.09%`, `92.99%`, `94.51%`, `96.59%`, `97.66%` (seen-tasks mean `92.77%`, past-tasks mean `91.55%`).
+  - Descriptive Forgetting ($F_i = \max_{k \ge i} A_{k,i} - A_{T,i}$): `F_0=+15.60%`, `F_1=+4.81%`, `F_2=+3.39%`, `F_3=+1.20%`, `F_4=0.00%` (final task, N/A); mean forgetting over prior tasks `0..3` = `+6.25%`.
+  - Timings: `total_train_time=74.800s` (`20,053.5 samples/s`), `total_eval_time=80.720s`, `total_elapsed=155.548s`.
+  - Checkpoints saved per task under `checkpoints/milestone_09_20261129T093659Z_seed42/task_00..04_*.pt`.
+- **Observations & Limitations:** Earlier tasks show measurable forgetting (e.g., Task 0 drops from `97.69%` to `82.09%` after 4 subsequent tasks), whereas immediate accuracy on each new task remained ~`97.7%–97.9%` over this short 5-task pilot. No claims regarding loss of plasticity, neuron dormancy, or hardware comparison are made from this baseline.
+- **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`Ran 70 tests in 0.367s` — `68` passed, `2` optional live MNIST tests skipped).
+
+## Milestone 10 — Neuron Activity Diagnostics During Sequential Learning (`experiments/milestone_10.py`)
+
+- **Experiment ID:** `milestone_10_20261129T094848Z_seed42`
+- **Date (UTC):** `2026-11-29T09:48:48Z`
+- **Git Commit:** `unavailable (not a git repository or git unavailable)`
+- **Objective:** Collect purely observational hidden-layer ReLU diagnostics (256 hidden neurons) across all 5 Permuted MNIST stages and all 5 task test subsets without modifying training behavior or Milestone 9 artifacts.
+- **Files Created / Modified:** `research/analysis/__init__.py`, `research/analysis/neuron_diagnostics.py`, `experiments/milestone_10.py`, `tests/test_neuron_diagnostics.py`, `results/milestone_10_20261129T094848Z_seed42/*`, `.gitignore`, `docs/research/methodology.md`, `docs/research/decisions.md`, `docs/EXPERIMENT_LOG.md`, `docs/ROADMAP.md`, `README.md`.
+- **Configuration & Sampling:** Identical M9 sequential training (`BaselineMLP(784 -> 256 ReLU -> 10)`, `CrossEntropyLoss`, `SGD(lr=0.05)`, `5` tasks × `5` epochs, `batch_size=64`, `test_batch_size=256`, `seed=42`, `device=mps`); diagnostics on `1,000` fixed test samples/task (`sampling_seed=42`, `seeded_uniform_without_replacement_sorted`), `dormancy_threshold=0.01` (`<= 1%` activation rate).
+- **Verified Results (`results/milestone_10_20261129T094848Z_seed42/`):**
+  - Training/forgetting matched M9 identically: `final_seen_mean_acc=92.77%`, `mean_forgetting_prior_tasks=+6.25%`.
+  - Dormant neuron counts (`out of 256`) by `(stage, eval_task)`: Stage 0: `[0, 0, 0, 0, 0]`; Stage 1: `[0, 0, 0, 0, 0]`; Stage 2: `[0, 1, 1, 0, 0]`; Stage 3: `[0, 0, 1, 5, 0]`; Stage 4: `[0, 0, 1, 4, 0]` (`0.00%–1.95%`).
+  - Current-task `mean_activation_rate` / `mean_neuron_activation` across Stages 0..4: `0.5189 / 0.6831` (T0), `0.4537 / 0.5935` (T1), `0.4100 / 0.5185` (T2), `0.3726 / 0.4878` (T3), `0.3614 / 0.4773` (T4).
+  - Runtime & overhead: `total_train_time=79.382s`, `total_eval_time=84.472s`, `total_diagnostic_time=0.885s` (`1.12%` of training time).
+  - Saved `neuron_metrics.csv` (`6,400` rows, `1.0M`), `layer_summaries.json` (`44K`), `25` compressed `.npz` activation matrices (`(1000, 256)` `float32`, `13M` total), `raw_metrics.json`, `summary.json`, `accuracy_matrix.csv`, and 5 stage checkpoints under `checkpoints/milestone_10_20261129T094848Z_seed42/`.
+- **Observations & Interpretation Safeguards:** Observed a downward shift in current-task mean activation rate (`0.5189` → `0.3614`) and low operational dormancy (`<= 1.95%`) across this 5-task pilot. Dormancy is not equivalent to redundancy, activation is not equivalent to usefulness, and these observations do not establish loss of plasticity or a causal link between dormancy and LoP.
+- **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`Ran 75 tests in 0.458s` — `73` passed, `2` optional live MNIST tests skipped).

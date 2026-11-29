@@ -1,0 +1,54 @@
+# Research & Implementation Decisions Log
+
+## Decision 1 — Dual Codebase (`src/` NumPy Reference + `research/` PyTorch Engine)
+- **Milestone:** 6
+- **Decision:** Keep Milestones 1–5 untouched under `src/` and introduce PyTorch infrastructure in a separate `research/` package.
+- **Rationale:** Preserves an auditable, zero-autograd mathematical reference while allowing scalable MNIST and continual-learning experiments on larger widths (`256+` neurons) and hardware accelerators.
+- **Alternatives Considered:** Rewriting `src/` in PyTorch (rejected because it would erase the educational from-scratch reference).
+
+## Decision 2 — Portable `weights_only=True` Checkpoints
+- **Milestone:** 7
+- **Decision:** Save CPU-detached state dictionaries and plain Python built-in types (`str`, `int`, `float`, `bool`, `list`, `dict`) in checkpoints instead of pickled dataclasses or `Path` objects.
+- **Rationale:** Ensures `torch.load(..., weights_only=True)` succeeds across PyTorch 2.6+ without security warnings or device-deserialization errors on CPU-only machines.
+
+## Decision 3 — Synchronize GPU/MPS Only Around Epoch/Eval Boundaries
+- **Milestone:** 7
+- **Decision:** Call `synchronize_device` before and after `train_one_epoch` and `evaluate_model` rather than on every mini-batch.
+- **Rationale:** Captures asynchronous MPS/CUDA execution accurately in wall-clock timings without artificially throttling mini-batch pipelining.
+
+## Decision 4 — Index-Based `PermutedImageDataset` Sharing Base Datasets
+- **Milestone:** 8
+- **Decision:** Implement Permuted MNIST via a lightweight wrapper (`PermutedImageDataset`) holding a reference to the shared base MNIST train/test `Dataset` and a 784-element `int64` index tensor (`image.reshape(-1)[perm].reshape(orig_shape)`), rather than building `784 x 784` permutation matrices or copying `60,000` images per task.
+- **Rationale:** Avoids $O(T \cdot N \cdot D)$ memory duplication and avoids $O(D^2)$ matrix multiplication overhead while preserving exact shapes, dtypes, and labels.
+- **Alternatives Considered:** Pre-materializing permuted tensors for every task in RAM (rejected due to memory growth with task count) or constructing dense `784 x 784` permutation matrices (unnecessary memory/compute).
+
+## Decision 5 — Per-Task Permutation Seeding via `SeedSequence([seed, task_index, salt])`
+- **Milestone:** 8
+- **Decision:** Derive Task `0` as the explicit identity permutation and Task `t > 0` from `np.random.SeedSequence([seed, task_index, salt])` checked against SHA-256 digests of prior permutations.
+- **Rationale:** Guarantees that Task `t`'s permutation is reproducible even when `num_tasks` changes (e.g., tasks `0..2` remain identical between 3-task and 5-task configs) and prevents collisions with Task `0` or earlier tasks.
+- **Alternatives Considered:** Drawing sequentially from a single RNG (works for fixed `num_tasks`, though still valid; `SeedSequence` additionally makes individual task IDs self-contained and extensible).
+
+## Decision 6 — Unified `ContinualTask` and `TaskSequence` Abstractions
+- **Milestone:** 8
+- **Decision:** Include explicit `classes`, `image_shape`, `transform_info`, `metadata`, and `task_config` fields on `ContinualTask`, and enforce unique `task_id` and sequential `task_index` in `TaskSequence`.
+- **Rationale:** Supports index-transformed benchmarks (Permuted MNIST) immediately while naturally accommodating class-subset benchmarks (such as Split MNIST) in future milestones without redesigning the task stream API.
+
+## Decision 7 — Consistent End-of-Epoch Training Evaluation & Preserved Online Metrics
+- **Milestone:** 9
+- **Decision:** Default `eval_train_end_of_epoch=True` in `SequentialTrainingConfig`, evaluating `train_loss`/`train_accuracy` on frozen end-of-epoch weights alongside `test_loss`/`test_accuracy`, while also storing `online_train_loss`/`online_train_accuracy` and isolating `train_duration_sec` strictly to `train_one_epoch`.
+- **Rationale:** Ensures `train_loss`/`train_accuracy` and `test_loss`/`test_accuracy` reflect the exact same model state without distorting training throughput calculations.
+
+## Decision 8 — Timestamped Non-Overwriting Experiment Directories & Failed-Run Preservation
+- **Milestone:** 9
+- **Decision:** Assign each sequential experiment a collision-free `experiment_id` (`milestone_09_<UTC_TIMESTAMP>_seed<seed>`), writing `raw_metrics.json`, `summary.json`, and `accuracy_matrix.csv` under `results/<experiment_id>/` and per-stage checkpoints under `checkpoints/<experiment_id>/`, with `try ... except` persistence of `status="failed"` records.
+- **Rationale:** Prevents accidental overwriting of prior runs or Milestone 7's single-task checkpoint and guarantees complete research traceability even on failed runs.
+
+## Decision 9 — Checkpoint-Loaded Hook-Based Activation Collection (`eval()` + `no_grad()`)
+- **Milestone:** 10
+- **Decision:** Collect hidden ReLU activations in `research/analysis/neuron_diagnostics.py` by loading each stage's saved checkpoint inside the `on_stage_complete` callback and capturing `model.activation` outputs via a temporary PyTorch forward hook under `eval()` + `torch.no_grad()`.
+- **Rationale:** Guarantees by construction that diagnostics cannot alter the live training model, gradients, optimizer state, or training trajectory (matching Milestone 9's exact accuracy matrix), while validating that diagnostics operate directly on stage checkpoints.
+
+## Decision 10 — Flattened CSV + Layer JSON + Compressed `.npz` Activation Storage
+- **Milestone:** 10
+- **Decision:** Save per-neuron records in `diagnostics/neuron_metrics.csv` (`6,400` rows for 5×5×256), layer summaries/metadata in `diagnostics/layer_summaries.json`, and sampled `(1000, 256)` `float32` activation matrices in compressed `.npz` archives (`diagnostics/activations/stage_XX_eval_YY.npz`, git-ignored via `*.npz`).
+- **Rationale:** Supports both immediate tabular tracking of individual neurons across stages/tasks and future offline redundancy/similarity analysis without bloating JSON logs or repository diffs.
