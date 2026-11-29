@@ -162,3 +162,25 @@
 - **Calibration Outcome & Scope Note:** Selected **`10`-task Permuted MNIST + `Adam(lr=0.001)`** (paired with `SGD lr=0.05` control) as the primary calibrated candidate benchmark; multi-seed `n >= 5` confirmatory runs and neuron-level dormancy/redundancy diagnostics remain **Proposed for M14** (`n=1` pilot results do not yet establish statistical significance).
 - **Artifacts Saved:** `results/milestone_13_20261129T122747Z_calibration/` (`raw_metrics.json`, `candidate_comparison.csv`, `sub_epoch_candidates.csv`), 3 sub-experiment bundles under `results/milestone_13_*`, and [`docs/research/milestone_13_benchmark_calibration_report.md`](research/milestone_13_benchmark_calibration_report.md).
 - **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`86` offline tests passed across Milestones 1–13; `2` optional live MNIST tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+---
+
+## Milestone 14 — Confirmatory Plasticity Validation & Neuron Correlates (`experiments/milestone_14.py`)
+
+- **Bundle ID:** `milestone_14_20261129_confirmatory`
+- **Date (UTC):** `2026-11-29`
+- **Preregistered Commit:** `feaf9c32204772f5c2486b19ba3d8a186bc8f0d2` (`main`, `working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Protocol:** [`docs/research/milestone_14_confirmatory_protocol.md`](research/milestone_14_confirmatory_protocol.md) (`no protocol deviations`, `n=5` new replicates per optimizer sharing 7-source decoupled seed tuples from `M14_MASTER_SEED=14000`, M13 `seed=42` strictly excluded).
+- **Commands Executed (`mps`, under `caffeinate -i`):**
+  - Batch 1 (`--phase adam`): `python3 -u -m experiments.milestone_14 --phase adam --bundle-dir results/milestone_14_20261129_confirmatory` (`3130.6s` active across `5` replicates; mean `626.1s`/rep)
+  - Batch 2 (`--phase sgd` + `--phase analyze`): `python3 -u -m experiments.milestone_14 --phase sgd` then `--phase analyze` (`2685.4s` active across `5` replicates; mean `537.1s`/rep)
+- **Confirmatory Primary & Secondary Results (`n=5` replicates, `Exp - Fresh`):**
+  - **`Adam(lr=0.001)` (`seen_mean = 53.92 ± 2.28%`, `forgetting = 48.29 ± 2.56%`):**
+    - `H0 -> H4 -> H9` `ep1_gap`: `+0.188 ± 0.458 pp` → `-1.448 ± 0.550 pp` (`5/5` neg, $p=0.0042$) → **`-2.788 ± 0.399 pp` (`95% CI [-3.284, -2.292]`, $t=-15.62, df=4, p=0.0001$, $d_z=-6.98$, exact sign-flip $p=0.0625$, `5/5` neg: `[-3.29, -2.54, -2.44, -3.15, -2.52]`)**
+    - `H9`: `post_start_mean_gap = -1.650 ± 0.181 pp`, `auc_gap = -1.469 ± 0.681 pp`, `final_gap = -1.000 ± 0.243 pp`, `final_loss_gap = +0.049 ± 0.007`, `ep_to_0.97`: `fresh` `[2,2,2,2,2]` vs. `exp` `not_reached` in `5/5`, `step=25`: `62.69%` vs. `85.52%` fresh.
+  - **`SGD(lr=0.05)` Matched Control (`seen_mean = 76.96 ± 2.65%`, `forgetting = 23.13 ± 2.96%`):**
+    - `H0 -> H4 -> H9` `ep1_gap`: `+1.374 ± 0.088 pp` → `+1.588 ± 0.083 pp` → **`+1.606 ± 0.279 pp` (`95% CI [+1.259, +1.953]`, $t=12.85, p=0.0002$, `5/5` pos)**; paired `Adam - SGD` at `H9` = **`-4.394 ± 0.335 pp`** ($t=-29.37, p < 0.0001$).
+- **Observational Neuron Diagnostics (`H0, H4, H9`, `0.40s`–`0.42s`/rep = `0.06%–0.08%` overhead):**
+  - Under `Adam`, `fc1` L2 norm grew `1.579 -> 3.416 -> 4.868`, `fc1.bias` shifted `-0.009 -> -0.105 -> -0.251`, `current_task` dormancy (`<= 1%`) rose `7.81% -> 31.48% -> 24.22%`, while `unseen_probe` pre-training activations rose `0.669 -> 3.297`, pairwise `|cos|` rose `0.325 -> 0.537`, and effective rank fell `36.25 -> 6.22`. Under `SGD`, `fc1` stayed `0.692 -> 1.259`, dormancy `<= 1.64%`, and unseen-probe effective rank remained `64.19 -> 64.95`. Within-stage `n=5` replicate correlations were noisy/inconclusive.
+- **Artifacts Saved:** `results/milestone_14_20261129_confirmatory/` (`raw_metrics.json`, `statistical_analysis.json`, `manifest.json`, `replicate_stage_metrics.csv`, `sub_epoch_replicates.csv`, `neuron_stage_summary.csv`, `runtime_breakdown.csv`, `neuron_plasticity_associations.csv`, `diagnostics/*.npz`), `10` replicate directories under `results/milestone_14_*` & `checkpoints/milestone_14_*`, and [`docs/research/milestone_14_confirmatory_report.md`](research/milestone_14_confirmatory_report.md).
+- **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`90` offline tests passed across Milestones 1–14; `2` optional live MNIST tests skipped unless `RUN_MNIST_INTEGRATION=1`).

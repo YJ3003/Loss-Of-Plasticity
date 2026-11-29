@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 13 — Plasticity Benchmark Calibration** (controlled comparison across `20`-task Permuted MNIST SGD, `10`-task Label-Permuted MNIST SGD, and `10`-task Permuted MNIST Adam `lr=0.001`; recommends `10`-task Permuted MNIST + `Adam(lr=0.001)` paired with `SGD` control for Milestone 14 confirmatory `n >= 5` runs and neuron diagnostics before introducing recycling).
+**Current Milestone:** **Milestone 14 — Confirmatory Plasticity Validation & Neuron Correlates** (preregistered `n=5` independent decoupled-seed confirmatory study confirming reproducible `H9` `Adam(lr=0.001)` operational LoP vs. matched `SGD(lr=0.05)` control, paired with read-only hidden dormancy, weight-norm, similarity, and effective-rank diagnostics; neuron recycling interventions begin in Milestone 15).
 
 ---
 
@@ -21,6 +21,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── methodology.md       # Evolving benchmark & evaluation protocols
 │       ├── milestone_12_validation_report.md # M12 audit, sensitivity & protocol assessment
 │       ├── milestone_13_benchmark_calibration_report.md # M13 benchmark calibration report
+│       ├── milestone_14_confirmatory_protocol.md # M14 preregistered confirmatory protocol
+│       ├── milestone_14_confirmatory_report.md   # M14 multi-seed validation & diagnostics report
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
@@ -28,7 +30,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_10_20261129T094848Z_seed42/    # Milestone 10 training + diagnostics outputs
 │   ├── milestone_11_20261129T100321Z_seed42/    # Milestone 11 history + probe comparison outputs
 │   ├── milestone_12_20261129T113816Z_validation/# Milestone 12 audit & sensitivity outputs
-│   └── milestone_13_20261129T122747Z_calibration/# Milestone 13 candidate benchmark calibration
+│   ├── milestone_13_20261129T122747Z_calibration/# Milestone 13 candidate benchmark calibration
+│   └── milestone_14_20261129_confirmatory/      # Milestone 14 n=5 confirmatory tables & summaries
 ├── src/                    # Educational/reference NumPy engine (Milestones 1–5)
 │   ├── __init__.py
 │   ├── activations.py      # Element-wise sigmoid implementation
@@ -74,7 +77,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_10.py     # Sequential Permuted MNIST + neuron activity diagnostics
 │   ├── milestone_11.py     # History-and-probe plasticity measurement protocol
 │   ├── milestone_12.py     # Protocol validation, sensitivity sweeps & multi-seed runs
-│   └── milestone_13.py     # Controlled candidate calibration across tasks & optimizers
+│   ├── milestone_13.py     # Controlled candidate calibration across tasks & optimizers
+│   └── milestone_14.py     # Confirmatory n=5 Adam vs. SGD study & neuron diagnostics
 └── tests/
     ├── __init__.py
     ├── test_network.py             # Milestone 1 tests (shapes, math, bounds, determinism)
@@ -93,7 +97,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
     ├── test_neuron_diagnostics.py  # Milestone 10 tests (activation stats & dormancy)
     ├── test_plasticity_probe.py    # Milestone 11 tests (probe isolation, curves & gaps)
     ├── test_plasticity_metrics.py  # Milestone 12 tests (AUC, sub-epoch, CI & stage filter)
-    └── test_label_permuted_mnist.py # Milestone 13 tests (Label-Permuted MNIST & Adam)
+    ├── test_label_permuted_mnist.py # Milestone 13 tests (Label-Permuted MNIST & Adam)
+    └── test_confirmatory_m14.py    # Milestone 14 tests (seed isolation, sign-flip, stats)
 ```
 
 ---
@@ -807,3 +812,12 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
 - **Recommendation & Proposed Protocol:** Adopts **`10`-task Permuted MNIST + `Adam(lr=0.001)`** (paired with `SGD lr=0.05` control) as the primary calibrated benchmark candidate for `n >= 5` confirmatory runs and neuron diagnostics in Milestone 14 prior to any neuron recycling.
 - **Report:** Full 20-section calibration study and proposed confirmatory protocol in [`docs/research/milestone_13_benchmark_calibration_report.md`](docs/research/milestone_13_benchmark_calibration_report.md).
 - **Tests:** `86` offline unit tests across Milestones 1–13 pass (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+### Milestone 14 (Confirmatory Plasticity Validation & Neuron Correlates)
+- **Preregistered Experiment ([`milestone_14_confirmatory_protocol.md`](docs/research/milestone_14_confirmatory_protocol.md)):** Tested `n = 5` new independent replicates (excluding M13 `seed=42`) on `10`-task Permuted MNIST (`BaselineMLP 784->256->10`) for primary **`Adam(lr=0.001)`** and matched **`SGD(lr=0.05)`** control, isolating all 7 randomness sources (`model_init`, `perm`, `data_order`, `probe_perm`, `probe_shuffle`, `fresh_init`, fresh optimizer) and evaluating `H0, H4, H9` without intervention.
+- **Confirmatory Results (`results/milestone_14_20261129_confirmatory/`):**
+  - **Primary Endpoint (`H9 Adam ep1_gap_pp`):** `-2.788 +/- 0.399 pp` (`95% CI [-3.284, -2.292]`, `t = -15.62, df = 4, p = 0.0001`, exact `2^5` sign-flip `p = 0.0625`, `5/5` negative replicates, `H9 - H0` progression `-2.976 +/- 0.155 pp`). `Adam` replicates all failed to reach `97%` probe accuracy within 5 epochs at `H9` (`fresh = 2 epochs`, `exp = not_reached` in `5/5`; `step=25`: `62.69%` vs. `85.52%` fresh).
+  - **Matched `SGD(lr=0.05)` Control & Optimizer Contrast:** `SGD` remained positive at `H9` (`ep1_gap = +1.606 +/- 0.279 pp`, `p = 0.0002`, `5/5` positive); paired `Adam - SGD` difference at `H9` was `-4.394 +/- 0.335 pp` (`t = -29.37, p < 0.0001`).
+  - **Observational Neuron Correlates:** Under `Adam`, `unseen_probe` effective rank fell monotonically (`36.25 -> 13.02 -> 6.22`), `fc1` L2 norm grew (`1.58 -> 3.42 -> 4.87`), `fc1.bias` drifted negative (`-0.009 -> -0.251`), mean probe activation rose (`0.67 -> 3.30`), cosine similarity increased (`0.325 -> 0.537`), and `current_task` operational dormancy (`<=1%`) rose (`7.81% -> 31.48% -> 24.22%`), whereas `SGD` held stable effective rank (`~64–65`) and near-zero dormancy (`0.23% -> 1.64%`). Within-stage cross-replicate neuron correlations (`n = 5`) were inconclusive and hypothesis-generating only.
+- **Report:** Full 27-section report in [`docs/research/milestone_14_confirmatory_report.md`](docs/research/milestone_14_confirmatory_report.md).
+- **Tests:** `90` offline unit tests pass across Milestones 1–14 (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
