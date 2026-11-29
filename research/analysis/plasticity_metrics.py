@@ -16,7 +16,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from research.reproducibility import synchronize_device
-from research.training.baseline import evaluate_model
+from research.training.baseline import create_optimizer, evaluate_model
 from research.training.plasticity_probe import ProbeEpochPoint
 
 
@@ -424,6 +424,7 @@ def evaluate_sub_epoch_probe(
     learning_rate: float,
     eval_steps: tuple[int, ...] = (0, 25, 50, 100, 200, 400, 938),
     device: torch.device,
+    optimizer_name: str = "sgd",
 ) -> tuple[list[SubEpochStepPoint], float]:
     """Train for 1 epoch on ``probe_train_loader`` and measure sub-epoch test steps."""
     if not eval_steps or any(s < 0 for s in eval_steps):
@@ -431,7 +432,11 @@ def evaluate_sub_epoch_probe(
 
     model = model.to(device)
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
+    optimizer = create_optimizer(
+        model,
+        optimizer_name=optimizer_name,
+        learning_rate=learning_rate,
+    )
     step_targets = set(eval_steps)
 
     points: list[SubEpochStepPoint] = []

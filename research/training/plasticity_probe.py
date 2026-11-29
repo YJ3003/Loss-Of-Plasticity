@@ -32,9 +32,11 @@ from research.reproducibility import (
 )
 from research.training.baseline import (
     DEFAULT_CHECKPOINT_DIR,
+    create_optimizer,
     evaluate_model,
     load_model_from_checkpoint,
     train_one_epoch,
+    validate_optimizer_name,
 )
 from research.training.continual import (
     DEFAULT_RESULTS_DIR,
@@ -60,6 +62,7 @@ class PlasticityProbeConfig:
     batch_size: int = 64
     test_batch_size: int | None = 256
     learning_rate: float = 0.05
+    optimizer_name: str = "sgd"
     hidden_dim: int = 256
     deterministic: bool = True
     device: str = "auto"
@@ -125,6 +128,7 @@ class PlasticityProbeConfig:
                     raise ValueError(
                         f"probe_stage_indices entries must be non-negative ints, got {st_idx!r}."
                     )
+        validate_optimizer_name(self.optimizer_name)
 
     @property
     def resolved_test_batch_size(self) -> int:
@@ -147,6 +151,7 @@ class PlasticityProbeConfig:
             "batch_size": int(self.batch_size),
             "test_batch_size": int(self.resolved_test_batch_size),
             "learning_rate": float(self.learning_rate),
+            "optimizer_name": validate_optimizer_name(self.optimizer_name),
             "hidden_dim": int(self.hidden_dim),
             "deterministic": bool(self.deterministic),
             "device": str(self.device),
@@ -311,11 +316,16 @@ def train_probe_condition(
     probe_epochs: int,
     accuracy_thresholds: tuple[float, ...],
     device: torch.device,
+    optimizer_name: str = "sgd",
 ) -> ProbeCurveResult:
     """Train one isolated probe model for a fixed budget and record its learning curve."""
     model = model.to(device)
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
+    optimizer = create_optimizer(
+        model,
+        optimizer_name=optimizer_name,
+        learning_rate=learning_rate,
+    )
 
     points: list[ProbeEpochPoint] = []
 
@@ -513,6 +523,16 @@ def _validate_probe_distinct_from_history(
         raise ValueError(
             f"probe_task.task_id {probe_task.task_id!r} must not appear in history_sequence."
         )
+    hist_types = {
+        task.transform_info.get("type")
+        for task in history_sequence
+        if task.transform_info.get("type") is not None
+    }
+    probe_type = probe_task.transform_info.get("type")
+    if hist_types and probe_type is not None and probe_type not in hist_types:
+        raise ValueError(
+            f"probe_task transform type {probe_type!r} does not match history transform types {sorted(hist_types)!r}."
+        )
     probe_hash = probe_task.transform_info.get("permutation_sha256")
     history_hashes = {
         task.transform_info.get("permutation_sha256") for task in history_sequence
@@ -544,6 +564,7 @@ def run_plasticity_probe_experiment(
         batch_size=config.batch_size,
         test_batch_size=config.resolved_test_batch_size,
         learning_rate=config.learning_rate,
+        optimizer_name=config.optimizer_name,
         hidden_dim=config.hidden_dim,
         seed=config.history_seed,
         deterministic=config.deterministic,
@@ -616,6 +637,7 @@ def run_plasticity_probe_experiment(
                 probe_epochs=config.probe_epochs,
                 accuracy_thresholds=config.accuracy_thresholds,
                 device=device,
+                optimizer_name=config.optimizer_name,
             )
 
             # 2) Fresh reference condition: brand-new model initialized deterministically.
@@ -633,6 +655,7 @@ def run_plasticity_probe_experiment(
                 probe_epochs=config.probe_epochs,
                 accuracy_thresholds=config.accuracy_thresholds,
                 device=device,
+                optimizer_name=config.optimizer_name,
             )
         finally:
             random.setstate(py_rng_state)

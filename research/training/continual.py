@@ -32,8 +32,10 @@ from research.reproducibility import (
 )
 from research.training.baseline import (
     DEFAULT_CHECKPOINT_DIR,
+    create_optimizer,
     evaluate_model,
     train_one_epoch,
+    validate_optimizer_name,
 )
 
 
@@ -50,6 +52,7 @@ class SequentialTrainingConfig:
     batch_size: int = 64
     test_batch_size: int | None = 256
     learning_rate: float = 0.05
+    optimizer_name: str = "sgd"
     hidden_dim: int = 256
     seed: int = 42
     deterministic: bool = True
@@ -90,6 +93,7 @@ class SequentialTrainingConfig:
             or not (0 <= self.seed <= MAX_SEED)
         ):
             raise ValueError(f"seed must be an integer in [0, {MAX_SEED}], got {self.seed!r}.")
+        validate_optimizer_name(self.optimizer_name)
 
     @property
     def resolved_test_batch_size(self) -> int:
@@ -103,6 +107,7 @@ class SequentialTrainingConfig:
             "batch_size": int(self.batch_size),
             "test_batch_size": int(self.resolved_test_batch_size),
             "learning_rate": float(self.learning_rate),
+            "optimizer_name": validate_optimizer_name(self.optimizer_name),
             "hidden_dim": int(self.hidden_dim),
             "seed": int(self.seed),
             "deterministic": bool(self.deterministic),
@@ -590,7 +595,11 @@ def run_sequential_experiment(
     model = model.to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.SGD(model.parameters(), lr=config.learning_rate)
+    optimizer = create_optimizer(
+        model,
+        optimizer_name=config.optimizer_name,
+        learning_rate=config.learning_rate,
+    )
 
     # Pre-build DataLoaders for all task test sets once; train loaders are built per task.
     task_loaders: list[tuple[Any, Any]] = []

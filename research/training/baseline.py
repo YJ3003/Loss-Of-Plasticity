@@ -213,6 +213,35 @@ def train_one_epoch(
     )
 
 
+SUPPORTED_OPTIMIZERS: tuple[str, ...] = ("sgd", "adam")
+
+
+def validate_optimizer_name(optimizer_name: str) -> str:
+    """Validate and normalize a supported optimizer name."""
+    if not isinstance(optimizer_name, str):
+        raise ValueError(
+            f"optimizer_name must be one of {SUPPORTED_OPTIMIZERS}, got {optimizer_name!r}."
+        )
+    normalized = optimizer_name.strip().lower()
+    if normalized not in SUPPORTED_OPTIMIZERS:
+        raise ValueError(
+            f"Unsupported optimizer_name={optimizer_name!r}; expected one of {SUPPORTED_OPTIMIZERS}."
+        )
+    return normalized
+
+
+def create_optimizer(
+    model: nn.Module,
+    optimizer_name: str = "sgd",
+    learning_rate: float = 0.05,
+) -> torch.optim.Optimizer:
+    """Instantiate a supported PyTorch optimizer with deterministic config."""
+    name = validate_optimizer_name(optimizer_name)
+    if name == "sgd":
+        return torch.optim.SGD(model.parameters(), lr=learning_rate)
+    return torch.optim.Adam(model.parameters(), lr=learning_rate)
+
+
 def evaluate_model(
     model: nn.Module,
     data_loader: DataLoader[Any],

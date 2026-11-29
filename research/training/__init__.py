@@ -4,13 +4,16 @@ from research.training.baseline import (
     DEFAULT_CHECKPOINT_DIR,
     BaselineTrainingConfig,
     EpochResult,
+    SUPPORTED_OPTIMIZERS,
     TrainingSummary,
+    create_optimizer,
     evaluate_model,
     load_checkpoint,
     load_model_from_checkpoint,
     save_checkpoint,
     train_baseline,
     train_one_epoch,
+    validate_optimizer_name,
 )
 from research.training.continual import (
     DEFAULT_RESULTS_DIR,
@@ -45,6 +48,7 @@ __all__ = [
     "PlasticityProbeExperimentResult",
     "ProbeCurveResult",
     "ProbeEpochPoint",
+    "SUPPORTED_OPTIMIZERS",
     "SequentialEpochRecord",
     "SequentialExperimentResult",
     "SequentialTrainingConfig",
@@ -55,6 +59,7 @@ __all__ = [
     "TrainingSummary",
     "compute_epochs_to_thresholds",
     "compute_forgetting_metrics",
+    "create_optimizer",
     "evaluate_model",
     "load_checkpoint",
     "load_model_from_checkpoint",
@@ -64,4 +69,5 @@ __all__ = [
     "train_baseline",
     "train_one_epoch",
     "train_probe_condition",
+    "validate_optimizer_name",
 ]
