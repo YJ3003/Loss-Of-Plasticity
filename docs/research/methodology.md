@@ -71,7 +71,13 @@
   - **Selective Stage Probing & Multi-Seed Paired Stats:** `probe_stage_indices` restricts expensive probes to chosen checkpoints (e.g., `H0, H4, H9`), and `summarize_paired_differences` computes Student-$t$ `95% CIs` across paired runs while flagging `n < 5` as exploratory only.
 - **Validation Report:** Full audit findings, sensitivity analyses (`width=64`, `10` history tasks, budget truncation `B=1..5`, sub-epoch trajectories), exploratory `n=3` statistics, and pre-M13 requirements are recorded in [`milestone_12_validation_report.md`](milestone_12_validation_report.md).
 
-## 8. Planned Protocols *(Not Yet Implemented)*
+## 8. Calibrated Benchmark Protocol Selection (Milestone 13)
 
-- **Indisputable-LoP Calibration & Redundancy Analysis:** Identifying a benchmark/horizon producing sustained negative `exp - fresh` plasticity gaps (e.g., `20–50+` tasks, `Adam`, or non-permuted label/feature shift) and quantifying pairwise neuron redundancy/effective rank alongside LoP.
-- **Interventions & Hardware Profiling:** Comparing unmitigated SGD/Adam against recycling baselines (only on validated LoP-inducing regimes) and measuring CPU vs. GPU/MPS wall-clock and memory overhead.
+- **Multi-Benchmark & Optimizer Infrastructure:** Added [`research/datasets/label_permuted_mnist.py`](../../research/datasets/label_permuted_mnist.py) (`LabelPermutedMNISTConfig`, `LabelPermutedImageDataset`, `build_label_permuted_mnist`, `build_label_permuted_mnist_probe_task`) and shared `create_optimizer` / `optimizer_name` (`"sgd" | "adam"`) across [`baseline.py`](../../research/training/baseline.py), [`continual.py`](../../research/training/continual.py), [`plasticity_probe.py`](../../research/training/plasticity_probe.py), and [`plasticity_metrics.py`](../../research/analysis/plasticity_metrics.py).
+- **Calibrated Primary Regime:** Following controlled pilot comparison across `20`-task Permuted MNIST (`SGD lr=0.05`), `10`-task Label-Permuted MNIST (`SGD lr=0.05`), and `10`-task Permuted MNIST (`Adam lr=0.001`), **`10`-task Permuted MNIST with `Adam(lr=0.001)` (`BaselineMLP 784->256->10`, probing `H0, H4, H9` plus Epoch-1 sub-epoch steps `0, 25, 50, 100, 200, 400, 938`)** is selected as the primary candidate regime, with `10`-task Permuted MNIST (`SGD lr=0.05`) retained as the matched optimizer control. In probes, both `experienced` and `fresh_reference` instantiate a fresh probe optimizer (`m=0, v=0` for `Adam`) so learned weight-state plasticity is isolated cleanly.
+- **Validation Report:** Full 20-section analysis, 10-criterion scoring, sub-epoch trajectories, and proposed confirmatory `n >= 5` experimental protocol are documented in [`milestone_13_benchmark_calibration_report.md`](milestone_13_benchmark_calibration_report.md).
+
+## 9. Planned Protocols *(Not Yet Implemented)*
+
+- **Confirmatory Multi-Seed Validation & Redundancy Analysis (Planned M14):** Decouple `probe_shuffle_seed` from `probe_seed`, execute `n >= 5` independent paired replicates of `10`-task Permuted MNIST (`Adam lr=0.001`), and measure hidden dormancy, weight-norm growth, and pairwise neuron redundancy alongside LoP.
+- **Neuron Recycling Interventions & Hardware Profiling (Planned M15+):** Evaluate selective neuron reinitialization / CBP baselines on the confirmatory `n >= 5` regime and profile CPU vs. MPS overhead.
