@@ -105,6 +105,16 @@
   4. **Arm D (`Proposed Utility + Redundancy`):** Rank-percentile combination $P_i = 0.5(1-\tilde{u}_i) + 0.5\tilde{R}_i$ over mature units (`m=500`, matched rate `rho=1e-4`, evaluated every `F=250` steps on `N_win=512` training samples; constant `NaN` rows receive `R_i=0`), same safe zero-outgoing + Adam-slice reset.
 - **Two-Stage Evaluation Policy:** Separate `n=2` pilot (`M19`, bug check & feasibility only; fixed pre-run hyperparameters) from `n=5` confirmatory runs (`M20`) evaluating `H9` `3`-probe mean `Epoch-1` accuracy gap and historical retention.
 
-## 13. Planned Implementation Milestones *(Not Yet Implemented)*
+## 13. Four-Arm Online Intervention Engine & Integration (Milestone 18)
 
-- **Baseline & Proposed Implementation (`M18`) -> Controlled Pilot (`M19`) -> Confirmatory 4-Arm Study (`M20`)**, deferring deeper mechanistic sweeps until confirmatory evidence warrants them.
+- **Online Intervention Engine ([`online_interventions.py`](../../research/training/online_interventions.py)):** Implements all four locked M17 continual-learning arms for `BaselineMLP(784->256->10)` over historical training batches only (strictly isolated from test/probe/future data):
+  1. `vanilla`: Parity sequential baseline (`0` interventions).
+  2. `redo`: Rolling historical window (`N_win=512`), every `F=250` steps evaluates `s_i = a_i / a_bar <= 0.025` (`1.0` fallback on zero denominator).
+  3. `cbp`: Step-wise EMA mean-corrected contribution utility ($\eta=0.99$), strict maturity protection (`age > 500`), fractional budget accumulator (`rho=1e-4`), evaluated on `F=250` intervals.
+  4. `utility_redundancy`: Shared CBP utility/maturity/budget plus rolling-window top-5 `|Pearson r|` proxy (`NaN` zero-variance rows mapped to `R_i=0`), `[0,1]` rank-percentiles, `P_i = 0.5(1 - u_tilde) + 0.5 R_tilde`, and deterministic tie-breaking.
+- **Parameter & Optimizer Mechanics ([`neuron_recycling.py`](../../research/training/neuron_recycling.py)):** Extends `reset_hidden_neurons` with `"kaiming_relu"` incoming init, `zero_bias=True`, and `zero_outgoing=True`, paired with `reset_adam_optimizer_state_for_neurons` slice clears (`exp_avg`/`exp_avg_sq` zeroed while preserving Parameter `step` for surviving units).
+- **Resumable Runner & Accounting ([`experiments/milestone_18.py`](../../experiments/milestone_18.py)):** Logs `intervention_events.csv`, full-cadence `interval_accounting.csv`, atomic `intervention_resume_state.pt` stage checkpoints, disjoint `pilot` (`19,000`) / `confirmatory` (`20,000`) seed plans verified collision-free against M9–M16, and complete offline verification in [`milestone_18_implementation_report.md`](milestone_18_implementation_report.md).
+
+## 14. Planned Experimental Execution *(Not Yet Run)*
+
+- **Controlled Pilot (`M19`) -> Confirmatory 4-Arm Study (`M20`)**, executing the already-implemented M18 runner on live MNIST without modifying core algorithm logic.

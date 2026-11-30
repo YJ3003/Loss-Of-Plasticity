@@ -497,24 +497,31 @@ def reset_hidden_neurons(
     selected_indices: list[int] | tuple[int, ...] | np.ndarray,
     *,
     seed: int,
+    init_mode: str = "linear_default",
+    zero_bias: bool = False,
+    zero_outgoing: bool = False,
 ) -> ParameterResetAudit:
     """Reinitialize ONLY the complete parameter pathway of ``selected_indices``.
 
-    Audited Scheme Consistent with ``BaselineMLP``:
-        ``BaselineMLP`` uses PyTorch ``nn.Linear`` layers whose default
-        initialization is ``kaiming_uniform_(weight, a=sqrt(5))`` and
-        ``uniform_(bias, -1/sqrt(fan_in), +1/sqrt(fan_in))``:
-            - ``fc1.weight[j, :]`` ~ ``U(-1/sqrt(input_dim), +1/sqrt(input_dim))``
-            - ``fc1.bias[j]``      ~ ``U(-1/sqrt(input_dim), +1/sqrt(input_dim))``
-            - ``fc2.weight[:, j]`` ~ ``U(-1/sqrt(hidden_dim), +1/sqrt(hidden_dim))``
-        Draws are generated on CPU from ``torch.Generator(seed)`` and copied only
-        into the selected slices so non-recycled neurons and ``fc2.bias`` remain
-        bit-for-byte untouched.
+    Supported Initialization Modes:
+        - ``"linear_default"`` (M15 default): PyTorch ``nn.Linear`` scaling
+          (``kaiming_uniform_(a=sqrt(5))``, bound ``1/sqrt(fan_in)``).
+        - ``"kaiming_relu"`` (M17/M18 ReDo & CBP): He/Kaiming ReLU uniform scaling
+          for ``fc1.weight[j, :]`` (bound ``sqrt(6 / input_dim)``, exact gain ``sqrt(2)``).
+
+    Bias & Outgoing Options:
+        - ``zero_bias=True`` sets ``fc1.bias[j] = 0.0`` (default ``False`` samples ``U(-1/sqrt(input_dim), +1/sqrt(input_dim))``).
+        - ``zero_outgoing=True`` sets ``fc2.weight[:, j] = 0.0`` per ReDo (Sokar et al., 2023)
+          and CBP (Dohare et al., 2024) so recycling instantaneously preserves current outputs.
     """
     if not isinstance(model, BaselineMLP):
         raise TypeError(f"Expected BaselineMLP, got {type(model).__name__}.")
     if isinstance(seed, bool) or not (0 <= seed <= MAX_SEED):
         raise ValueError(f"seed must be in [0, {MAX_SEED}], got {seed!r}.")
+    if init_mode not in ("linear_default", "kaiming_relu"):
+        raise ValueError(
+            f"Unsupported init_mode={init_mode!r}; expected 'linear_default' or 'kaiming_relu'."
+        )
 
     selected = _validate_selected_indices(selected_indices, model.hidden_dim)
     before_hashes = {
@@ -527,23 +534,34 @@ def reset_hidden_neurons(
 
     device = model.fc1.weight.device
     dtype = model.fc1.weight.dtype
+    bound_fc1 = (
+        math.sqrt(6.0 / float(model.input_dim))
+        if init_mode == "kaiming_relu"
+        else 1.0 / math.sqrt(float(model.input_dim))
+    )
+    bound_fc2 = 1.0 / math.sqrt(float(model.hidden_dim))
     synchronize_device(device)
     start = time.perf_counter()
 
     if selected:
         gen = make_torch_generator(seed)
-        bound_fc1 = 1.0 / math.sqrt(float(model.input_dim))
-        bound_fc2 = 1.0 / math.sqrt(float(model.hidden_dim))
 
         new_w1_rows = torch.empty((len(selected), model.input_dim), dtype=dtype).uniform_(
             -bound_fc1, bound_fc1, generator=gen
         )
-        new_b1_vals = torch.empty((len(selected),), dtype=dtype).uniform_(
-            -bound_fc1, bound_fc1, generator=gen
-        )
-        new_w2_cols = torch.empty((model.output_dim, len(selected)), dtype=dtype).uniform_(
-            -bound_fc2, bound_fc2, generator=gen
-        )
+        if zero_bias:
+            new_b1_vals = torch.zeros((len(selected),), dtype=dtype)
+        else:
+            bias_bound = 1.0 / math.sqrt(float(model.input_dim))
+            new_b1_vals = torch.empty((len(selected),), dtype=dtype).uniform_(
+                -bias_bound, bias_bound, generator=gen
+            )
+        if zero_outgoing:
+            new_w2_cols = torch.zeros((model.output_dim, len(selected)), dtype=dtype)
+        else:
+            new_w2_cols = torch.empty((model.output_dim, len(selected)), dtype=dtype).uniform_(
+                -bound_fc2, bound_fc2, generator=gen
+            )
 
         idx_tensor = torch.tensor(selected, dtype=torch.long, device=device)
         with torch.no_grad():
@@ -592,6 +610,11 @@ def reset_hidden_neurons(
     w2_mod = n_sel * model.output_dim
     total_mod = w1_mod + b1_mod + w2_mod
 
+    scheme_desc = (
+        f"init_mode={init_mode} (fc1_bound={bound_fc1:.6f}), "
+        f"zero_bias={zero_bias}, zero_outgoing={zero_outgoing}"
+    )
+
     return ParameterResetAudit(
         selected_indices=selected,
         num_recycled_neurons=n_sel,
@@ -600,7 +623,7 @@ def reset_hidden_neurons(
         fc1_bias_elements_modified=b1_mod,
         fc2_weight_elements_modified=w2_mod,
         fc2_bias_elements_modified=0,
-        init_scheme="nn_linear_kaiming_uniform_a_sqrt5_equivalent (fc1_bound=1/sqrt(784), fc2_bound=1/sqrt(256))",
+        init_scheme=scheme_desc,
         reset_seed=int(seed),
         reset_time_sec=float(elapsed),
         unrelated_fc1_weight_unchanged=unrelated_w1_ok,

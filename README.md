@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 17 — Research Transition, Targeted Method Audit & Intervention Protocol** (locked comparative 4-arm protocol transitioning into online `Vanilla`, `ReDo`, `CBP`, and `Proposed Utility + Redundancy` implementations in Milestone 18 and pilot/confirmatory evaluation in Milestones 19–20; zero code/experiments altered in M17).
+**Current Milestone:** **Milestone 18 — Online Four-Arm Neuron-Recycling Implementation, Integration & Verification** (implemented, integrated, and offline-tested `vanilla`, `redo`, `cbp`, and `utility_redundancy` in `research/training/online_interventions.py` and `experiments/milestone_18.py`; live MNIST pilot `M19` and confirmatory `M20` runs intentionally deferred).
 
 ---
 
@@ -28,6 +28,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── milestone_16_protocol.md # M16 preregistered 5-probe validation protocol
 │       ├── milestone_16_report.md   # M16 phenomenon validation & heterogeneity report
 │       ├── milestone_17_transition_and_protocol.md # M17 method audit & 4-arm comparative protocol
+│       ├── milestone_18_implementation_report.md   # M18 4-arm online engine & test report
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
@@ -70,6 +71,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── baseline.py         # Single-task SGD + CrossEntropyLoss loop & checkpoints
 │       ├── continual.py        # Sequential continual learning loop, eval matrix & forgetting
 │       ├── neuron_recycling.py # Controlled neuron selection, pathway reset & Adam state slices
+│       ├── online_interventions.py # M18 4-arm online recycling engine (vanilla/redo/cbp/utility_redundancy)
 │       └── plasticity_probe.py # History-and-probe LoP measurement protocol
 ├── experiments/
 │   ├── __init__.py
@@ -88,7 +90,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_13.py     # Controlled candidate calibration across tasks & optimizers
 │   ├── milestone_14.py     # Confirmatory n=5 Adam vs. SGD study & neuron diagnostics
 │   ├── milestone_15.py     # Paired n=5 4-arm H9 neuron-recycling intervention pilot
-│   └── milestone_16.py     # Crossed 5x5x3 independent-probe phenomenon validation battery
+│   ├── milestone_16.py     # Crossed 5x5x3 independent-probe phenomenon validation battery
+│   └── milestone_18.py     # M19/M20-ready 4-arm comparative intervention driver
 └── tests/
     ├── __init__.py
     ├── test_network.py             # Milestone 1 tests (shapes, math, bounds, determinism)
@@ -110,7 +113,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
     ├── test_label_permuted_mnist.py # Milestone 13 tests (Label-Permuted MNIST & Adam)
     ├── test_confirmatory_m14.py    # Milestone 14 tests (seed isolation, sign-flip, stats)
     ├── test_neuron_recycling_m15.py # Milestone 15 tests (selection, reset & Adam state slices)
-    └── test_validation_m16.py      # Milestone 16 tests (5-probe uniqueness, resume & figures)
+    ├── test_validation_m16.py      # Milestone 16 tests (5-probe uniqueness, resume & figures)
+    └── test_online_interventions_m18.py # Milestone 18 tests (4 arms, resume, isolation & math)
 ```
 
 ---
@@ -856,3 +860,8 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
 ### Milestone 17 (Research Transition, Targeted Method Audit & Intervention Protocol)
 - **Planning & Protocol Document ([`milestone_17_transition_and_protocol.md`](docs/research/milestone_17_transition_and_protocol.md)):** Audited M1–M16 reusable components, verified primary-source specifications for **Vanilla Backprop**, **ReDo** (`Sokar et al. 2023`, `arXiv:2302.12902`), **CBP** (`Dohare et al. 2024`, `Nature 632` / `arXiv:2306.13812`), and activation-similarity pruning/recycling overlap, locked our composite **Utility + Redundancy-Proxy** selection score (`P_i = 0.5(1 - u_tilde) + 0.5 R_tilde`, outgoing `fc2 = 0`, Adam slice clears), and established the two-stage (`n=2` pilot `M19` -> `n=5` confirmatory `M20`) comparative protocol and execution roadmap (`M18–M21`) without altering code or historical results.
 - **Tests:** Existing offline suite verified unchanged (`100` passed, `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+### Milestone 18 (Online Four-Arm Intervention Implementation & Verification)
+- **Implementation Modules ([`online_interventions.py`](research/training/online_interventions.py), [`neuron_recycling.py`](research/training/neuron_recycling.py), [`experiments/milestone_18.py`](experiments/milestone_18.py)):** Implemented, integrated, and offline-verified all four locked comparative arms (`vanilla`, `redo`, `cbp`, `utility_redundancy`) with `kaiming_relu` incoming weight reinit, zeroed `fc1.bias` & outgoing `fc2.weight[:, i]`, Adam slice moment resets preserving surviving `step`, `intervention_events.csv` + full-cadence `interval_accounting.csv`, atomic stage resume (`intervention_resume_state.pt`), and M9–M16 collision-free `pilot` / `confirmatory` seed planning. Full MNIST runs are intentionally deferred to M19 (`pilot`) and M20 (`confirmatory`).
+- **Implementation Report:** [`docs/research/milestone_18_implementation_report.md`](docs/research/milestone_18_implementation_report.md).
+- **Tests:** `107` offline unit tests pass across Milestones 1–18 (`7` new tests in [`tests/test_online_interventions_m18.py`](tests/test_online_interventions_m18.py); `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).

@@ -235,3 +235,16 @@
 - **Scope:** Planning and protocol-locking milestone transitioning from M1–M16 LoP validation to comparative online intervention testing (`M18–M20`). Zero experimental code or historical artifacts modified; zero new runs executed.
 - **Document Created:** [`docs/research/milestone_17_transition_and_protocol.md`](research/milestone_17_transition_and_protocol.md) — covers reusable infrastructure audit (`neuron_recycling.py`, `plasticity_probe.py`, `plasticity_metrics.py`, `milestone_16.py`), targeted primary-literature verification (`Sokar et al. 2023`, `arXiv:2302.12902` for ReDo; `Dohare et al. 2024`, `Nature 632` / `arXiv:2306.13812` for CBP; similarity-pruning overlap check), provisional `Utility + Redundancy` composite strategy, locked `4`-arm comparative protocol (`Vanilla`, `ReDo`, `CBP`, `Proposed`), two-stage (`n=2` pilot -> `n=5` confirmatory) statistical integrity plan, and execution roadmap (`M18–M21`).
 - **Tests Executed:** `python3 -m unittest discover -s tests -v` verified unchanged `100` passing offline tests (`2` optional live MNIST skipped).
+
+---
+
+## Milestone 18 — Online 4-Arm Neuron-Recycling Implementation, Integration & Verification (`research/training/online_interventions.py`, `experiments/milestone_18.py`)
+
+- **Date (UTC):** `2026-11-30`
+- **Scope:** Implementation, integration, offline verification, and documentation of the locked M17 four-arm comparative protocol (`vanilla`, `redo`, `cbp`, `utility_redundancy`). **Zero live MNIST pilot (`M19`) or confirmatory (`M20`) runs executed; zero historical M1–M17 artifacts modified.**
+- **Implemented Modules:**
+  - [`research/training/neuron_recycling.py`](../research/training/neuron_recycling.py): Added optional `init_mode` (`"linear_default"` / `"kaiming_relu"`), `zero_bias`, and `zero_outgoing` to `reset_hidden_neurons`, plus empty-selection safety (`selected=()`).
+  - [`research/training/online_interventions.py`](../research/training/online_interventions.py): Implemented `OnlineInterventionConfig`, `OnlineInterventionEngine`, `rank_percentiles_01`, `compute_redo_normalized_scores`, `compute_top_k_correlation_proxy`, `_RollingTrainingWindow`, `intervention_events.csv` + `interval_accounting.csv` logging, and resumable `run_online_intervention_experiment` (`intervention_resume_state.pt` + `stop_after_stage`).
+  - [`experiments/milestone_18.py`](../experiments/milestone_18.py): Unified M19/M20 CLI driver (`--arm`, `--cohort`, `--num-replicates`, `--num-probes`, `--bundle-dir`, `--resume`, `--skip-probes`, `--device`) with M9–M16 collision-free seed plans (`19,000` pilot / `20,000` confirmatory).
+- **Documents Created:** [`docs/research/milestone_18_implementation_report.md`](research/milestone_18_implementation_report.md).
+- **Tests Executed:** `python3 -m unittest discover -s tests -v` (**`109` tests ran: `107` offline passed across Milestones 1–18 including `7` new tests in `tests/test_online_interventions_m18.py`, `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`**).
