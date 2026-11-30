@@ -1299,7 +1299,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[M15] Bundle saved to {bundle_dir}", flush=True)
     if "primary_endpoint" in stats:
         pe = stats["primary_endpoint"]["analysis"]
-        ds = pe["diff_stats"]
+        ds = pe["paired_diff"]
         print(
             f"[M15] PRIMARY ENDPOINT (similarity - baseline Ep5 probe acc): "
             f"mean={ds['mean']:+.3f} ± {ds['std']:.3f} pp | 95% CI [{ds['ci95_lower']:+.3f}, {ds['ci95_upper']:+.3f}] | "

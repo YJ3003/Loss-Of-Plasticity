@@ -184,3 +184,24 @@
   - Under `Adam`, `fc1` L2 norm grew `1.579 -> 3.416 -> 4.868`, `fc1.bias` shifted `-0.009 -> -0.105 -> -0.251`, `current_task` dormancy (`<= 1%`) rose `7.81% -> 31.48% -> 24.22%`, while `unseen_probe` pre-training activations rose `0.669 -> 3.297`, pairwise `|cos|` rose `0.325 -> 0.537`, and effective rank fell `36.25 -> 6.22`. Under `SGD`, `fc1` stayed `0.692 -> 1.259`, dormancy `<= 1.64%`, and unseen-probe effective rank remained `64.19 -> 64.95`. Within-stage `n=5` replicate correlations were noisy/inconclusive.
 - **Artifacts Saved:** `results/milestone_14_20261129_confirmatory/` (`raw_metrics.json`, `statistical_analysis.json`, `manifest.json`, `replicate_stage_metrics.csv`, `sub_epoch_replicates.csv`, `neuron_stage_summary.csv`, `runtime_breakdown.csv`, `neuron_plasticity_associations.csv`, `diagnostics/*.npz`), `10` replicate directories under `results/milestone_14_*` & `checkpoints/milestone_14_*`, and [`docs/research/milestone_14_confirmatory_report.md`](research/milestone_14_confirmatory_report.md).
 - **Tests Executed:** Offline suite `python3 -m unittest discover -s tests -v` (`90` offline tests passed across Milestones 1–14; `2` optional live MNIST tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+---
+
+## Milestone 15 — Controlled Neuron Recycling Intervention Pilot (`experiments/milestone_15.py`)
+
+- **Bundle ID:** `milestone_15_20261130T113225Z_intervention` (`results/milestone_15_20261130_intervention/`)
+- **Date (UTC):** `2026-11-30`
+- **Preregistered Commit:** `6109790f270a55f274f38b7f62e27beaa974c9e8` (`main`, `working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Protocol:** [`docs/research/milestone_15_intervention_protocol.md`](research/milestone_15_intervention_protocol.md) (`5` M14 `Adam` `H9` replicates branched cleanly into `baseline`, `random`, `dormancy`, `similarity` at `k = 26/256 ≈ 10.16%`; zero failed runs; source `H9` SHA-256 unchanged).
+- **Command (`mps`, `caffeinate -i`, `923.2s` active across all 20 arm runs):** `python3 -u -m experiments.milestone_15 --bundle-dir results/milestone_15_20261130_intervention`
+- **Primary Endpoint (`similarity - baseline` Final Ep5 Probe Accuracy Gap):**
+  - **`+0.208 ± 0.224 pp`** (`95% CI [-0.070, +0.486]`, $t = +2.08, p = 0.1062$, exact sign-flip $p = 0.1250$, `4/5` positive: `[+0.25, +0.10, -0.04, +0.56, +0.17]`). Small, statistically non-significant final boost at $n = 5$.
+- **Secondary Plasticity & Selection Contrasts:**
+  - `Ep1` gain vs. `baseline`: `similarity = +0.614 ± 0.272 pp` (`5/5` pos, $p = 0.0072$), `random = +0.316 ± 0.241 pp` ($p = 0.0426$); `random` Ep5 `= +0.248 ± 0.079 pp` (`5/5` pos, $p = 0.0021$).
+  - `similarity - random`: Ep5 `-0.040 ± 0.203 pp` ($p = 0.6815$, `1/5` pos); Ep1 `+0.298 ± 0.376 pp` ($p = 0.1507$). Both remained `-2.17` to `-2.47 pp` (`Ep1`) and `-0.75` to `-0.79 pp` (`Ep5`) behind M14 `fresh_reference`.
+  - **Dormancy (Arm C):** `eligible_count = 0/256` across all `5/5` reps under pooled Tasks `0..9` (`<= 0.01`, `budget_shortfall = 26`, identical to `baseline`), whereas Task-9-only `<= 0.01` counts were `[79, 84, 77, 71, 78]`.
+- **Retention Asymmetry (`10`-Task Historical Mean `53.92%` pre-intervention):**
+  - Immediate post-intervention drop: `random = -2.420 ± 0.860 pp` vs. `similarity = -0.668 ± 0.401 pp` (`similarity - random = +1.752 ± 0.769 pp`, `5/5` pos, $p = 0.0070$).
+  - Post-probe retention: `baseline = 45.68%`, `similarity = 44.72%` (`-0.964 pp`), `random = 42.75%` (`-2.927 pp`), giving **`similarity - random = +1.962 ± 1.207 pp` (`5/5` pos, $p = 0.0220$)**.
+- **Artifacts Saved:** `results/milestone_15_20261130_intervention/` (`manifest.json`, `raw_metrics.json`, `statistical_analysis.json`, 6 CSVs, `selection/*.npz`), branch checkpoints under `checkpoints/milestone_15_milestone_15_20261130T113225Z_intervention/`, and [`docs/research/milestone_15_intervention_report.md`](research/milestone_15_intervention_report.md).
+- **Tests Executed:** `python3 -m unittest discover -s tests -v` (`97` offline tests passed across Milestones 1–15; `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
