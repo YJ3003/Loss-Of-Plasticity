@@ -30,6 +30,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── milestone_17_transition_and_protocol.md # M17 method audit & 4-arm comparative protocol
 │       ├── milestone_18_implementation_report.md   # M18 4-arm online engine & test report
 │       ├── milestone_19_pilot_report.md            # M19 n=2 4-arm pilot sanity & readiness report
+│       ├── paper_writing_dossier.md                # Consolidated paper-ready reference, equations & tables
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
