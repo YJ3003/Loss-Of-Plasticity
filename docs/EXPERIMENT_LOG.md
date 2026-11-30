@@ -248,3 +248,26 @@
   - [`experiments/milestone_18.py`](../experiments/milestone_18.py): Unified M19/M20 CLI driver (`--arm`, `--cohort`, `--num-replicates`, `--num-probes`, `--bundle-dir`, `--resume`, `--skip-probes`, `--device`) with M9–M16 collision-free seed plans (`19,000` pilot / `20,000` confirmatory).
 - **Documents Created:** [`docs/research/milestone_18_implementation_report.md`](research/milestone_18_implementation_report.md).
 - **Tests Executed:** `python3 -m unittest discover -s tests -v` (**`109` tests ran: `107` offline passed across Milestones 1–18 including `7` new tests in `tests/test_online_interventions_m18.py`, `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`**).
+
+---
+
+## Milestone 19 — Controlled `n = 2` Four-Arm Intervention Pilot (`experiments/milestone_18.py --cohort pilot`)
+
+- **Bundle ID:** `milestone_pilot_20261130T161223Z` (`results/milestone_pilot_20261130T161223Z/`)
+- **Date (UTC):** `2026-11-30`
+- **Commit:** `ce718952eb8e32a2066bfee3c7831bdc040ec0ee` (`main`, `working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Command (`mps`, `caffeinate -i`, `6,194.2s ≈ 103.2 min` active across `8` arm-replicates, peak RSS `555.4–606.8 MB`):** `python3 -u -m experiments.milestone_18 --cohort pilot --num-replicates 2 --resume`
+- **Pilot Sanity & Resume Verification:**
+  - `8 / 8` arm-replicates (`vanilla`, `redo`, `cbp`, `utility_redundancy` × `2` replicates) completed cleanly; `failed_runs: []`; **`0` non-finite metrics**.
+  - All `8` runs saved `10` stage checkpoints (`task_00`..`task_09.pt`) + `intervention_resume_state.pt`; `--resume` bundle re-run finished in `1.202s` with byte-identical `manifest.json`.
+  - NumPy 2.x/Accelerate emitted benign `RuntimeWarning` in [`src/neuron_analysis.py:148`](../src/neuron_analysis.py#L148) on dead/constant columns (`note='const=...;undef_pairs=...'`), cleanly mapped to `R_i = 0.0`.
+- **Replacement Accounting & Divergence (`rep1` / `rep2`):**
+  - `vanilla`: `0` / `0` resets (`0` intervals).
+  - `redo`: `13,504` / `13,322` resets (`52.75x` / `52.04x` turnover, `187/187` intervals triggered, `elig = 7..104` / `11..91`).
+  - `cbp`: `1,131` / `1,131` resets (`4.42x` turnover, `185/187` nonzero intervals, `85` / `83` never replaced).
+  - `utility_redundancy`: `1,128` / `1,128` resets (`4.41x` turnover, `185/187` nonzero intervals, `22` / `17` never replaced; only `2/1,128` and `12/1,128` positional matches vs. `cbp`, unique Jaccard `0.6397` / `0.6680`).
+- **Descriptive `n = 2` Pilot Observations *(Non-Confirmatory)*:**
+  - `H9` 3-probe `Ep1` gap: `vanilla -2.92 pp`, `redo -1.25 pp`, `cbp -1.83 pp`, `utility_redundancy -1.37 pp`.
+  - `seen_tasks_mean`: `vanilla 54.61%`, `cbp 44.03%`, `utility_redundancy 38.97%`, `redo 32.51%`.
+- **Documents Created:** [`docs/research/milestone_19_pilot_report.md`](research/milestone_19_pilot_report.md) (`PASS` verdict for M20, awaiting explicit authorization).
+- **Tests Verified Unchanged:** `.venv/bin/python -m unittest tests.test_online_interventions_m18 -v` (`7` passed in `0.314s`) and `python3 -m unittest discover -s tests -v` (`107` offline passed, `2` optional live MNIST skipped).

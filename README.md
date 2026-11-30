@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 18 — Online Four-Arm Neuron-Recycling Implementation, Integration & Verification** (implemented, integrated, and offline-tested `vanilla`, `redo`, `cbp`, and `utility_redundancy` in `research/training/online_interventions.py` and `experiments/milestone_18.py`; live MNIST pilot `M19` and confirmatory `M20` runs intentionally deferred).
+**Current Milestone:** **Milestone 19 — Controlled `n = 2` Four-Arm Intervention Pilot (`PASS` Ready for M20)** (executed all `8` pilot runs cleanly in `103.2 min` on `mps` with zero failures/NaNs, verified `--resume` safety, confirmed `CBP` vs. `Utility + Redundancy` selection divergence and `ReDo` turnover scaling; awaiting explicit authorization to launch M20 confirmatory `n = 5`).
 
 ---
 
@@ -29,6 +29,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── milestone_16_report.md   # M16 phenomenon validation & heterogeneity report
 │       ├── milestone_17_transition_and_protocol.md # M17 method audit & 4-arm comparative protocol
 │       ├── milestone_18_implementation_report.md   # M18 4-arm online engine & test report
+│       ├── milestone_19_pilot_report.md            # M19 n=2 4-arm pilot sanity & readiness report
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
@@ -39,7 +40,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_13_20261129T122747Z_calibration/# Milestone 13 candidate benchmark calibration
 │   ├── milestone_14_20261129_confirmatory/      # Milestone 14 n=5 confirmatory tables & summaries
 │   ├── milestone_15_20261130_intervention/      # Milestone 15 n=5 4-arm recycling bundle
-│   └── milestone_16_20261130_validation/        # Milestone 16 5x5x3 probe battery & PNG figures
+│   ├── milestone_16_20261130_validation/        # Milestone 16 5x5x3 probe battery & PNG figures
+│   └── milestone_pilot_20261130T161223Z/        # Milestone 19 n=2 4-arm pilot bundle & manifest
 ├── src/                    # Educational/reference NumPy engine (Milestones 1–5)
 │   ├── __init__.py
 │   ├── activations.py      # Element-wise sigmoid implementation
@@ -865,3 +867,8 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
 - **Implementation Modules ([`online_interventions.py`](research/training/online_interventions.py), [`neuron_recycling.py`](research/training/neuron_recycling.py), [`experiments/milestone_18.py`](experiments/milestone_18.py)):** Implemented, integrated, and offline-verified all four locked comparative arms (`vanilla`, `redo`, `cbp`, `utility_redundancy`) with `kaiming_relu` incoming weight reinit, zeroed `fc1.bias` & outgoing `fc2.weight[:, i]`, Adam slice moment resets preserving surviving `step`, `intervention_events.csv` + full-cadence `interval_accounting.csv`, atomic stage resume (`intervention_resume_state.pt`), and M9–M16 collision-free `pilot` / `confirmatory` seed planning. Full MNIST runs are intentionally deferred to M19 (`pilot`) and M20 (`confirmatory`).
 - **Implementation Report:** [`docs/research/milestone_18_implementation_report.md`](docs/research/milestone_18_implementation_report.md).
 - **Tests:** `107` offline unit tests pass across Milestones 1–18 (`7` new tests in [`tests/test_online_interventions_m18.py`](tests/test_online_interventions_m18.py); `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+### Milestone 19 (Controlled `n = 2` Four-Arm Intervention Pilot)
+- **Pilot Execution ([`results/milestone_pilot_20261130T161223Z/`](results/milestone_pilot_20261130T161223Z/manifest.json)):** Executed `python3 -u -m experiments.milestone_18 --cohort pilot --num-replicates 2 --resume` (`ce71895`, `mps`, `6,194.2s ≈ 103.2 min`) across all `8` arm-replicates (`0` failures, `0` non-finite metrics) and verified `1.202s` `--resume` caching with byte-identical `manifest.json`.
+- **Pilot Findings *(Descriptive `n = 2`, Non-Confirmatory)*:** `ReDo` triggered `13,504`/`13,322` resets (`~11.9x` higher turnover than `CBP` `1,131` and `Utility + Redundancy` `1,128`); `CBP` vs. `Utility + Redundancy` diverged cleanly (`2–12 / 1,128` positional matches, `234–239` vs. `171–173` unique units recycled). `H9` 3-probe `Ep1` gaps averaged `vanilla -2.92`, `redo -1.25`, `cbp -1.83`, `utility_redundancy -1.37 pp`, paired with `seen_tasks_mean` retention of `54.61%`, `32.51%`, `44.03%`, and `38.97%`.
+- **Report & Verdict:** [`docs/research/milestone_19_pilot_report.md`](docs/research/milestone_19_pilot_report.md) (`PASS` — ready for M20 pending explicit authorization).

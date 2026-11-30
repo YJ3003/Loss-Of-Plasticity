@@ -115,6 +115,11 @@
 - **Parameter & Optimizer Mechanics ([`neuron_recycling.py`](../../research/training/neuron_recycling.py)):** Extends `reset_hidden_neurons` with `"kaiming_relu"` incoming init, `zero_bias=True`, and `zero_outgoing=True`, paired with `reset_adam_optimizer_state_for_neurons` slice clears (`exp_avg`/`exp_avg_sq` zeroed while preserving Parameter `step` for surviving units).
 - **Resumable Runner & Accounting ([`experiments/milestone_18.py`](../../experiments/milestone_18.py)):** Logs `intervention_events.csv`, full-cadence `interval_accounting.csv`, atomic `intervention_resume_state.pt` stage checkpoints, disjoint `pilot` (`19,000`) / `confirmatory` (`20,000`) seed plans verified collision-free against M9–M16, and complete offline verification in [`milestone_18_implementation_report.md`](milestone_18_implementation_report.md).
 
-## 14. Planned Experimental Execution *(Not Yet Run)*
+## 14. Controlled Pilot Validation Protocol Outcome (Milestone 19)
 
-- **Controlled Pilot (`M19`) -> Confirmatory 4-Arm Study (`M20`)**, executing the already-implemented M18 runner on live MNIST without modifying core algorithm logic.
+- **Pilot Bundle ([`results/milestone_pilot_20261130T161223Z/`](../../results/milestone_pilot_20261130T161223Z/manifest.json)):** Executed all `8` arm-replicates (`vanilla`, `redo`, `cbp`, `utility_redundancy` × `2` replicates, `103.2 min` active on `mps`) under the locked M17 protocol (`ce718952eb8e32a2066bfee3c7831bdc040ec0ee`, `0` failed runs, `0` non-finite metrics) and verified exact `--resume` bundle skip (`1.202s`, byte-identical `manifest.json`).
+- **Pilot Readiness Findings ([`milestone_19_pilot_report.md`](milestone_19_pilot_report.md)):** Confirmed `CBP` (`1,131` resets) vs. `Utility + Redundancy` (`1,128` resets) diverge strongly (`2/1,128` and `12/1,128` positional matches; `234–239` vs. `171–173` unique units recycled) while `ReDo` (`tau=0.025`) cycles at `~11.9x` higher volume (`13,504` / `13,322` resets), yielding descriptive plasticity gains paired with proportional retention trade-offs. Approved `PASS` for M20 confirmatory execution without modifying preregistered settings.
+
+## 15. Planned Confirmatory Execution *(Not Yet Run)*
+
+- **Confirmatory 4-Arm Study (`M20`):** Run `--cohort confirmatory --num-replicates 5 --bundle-dir results/milestone_20_confirmatory --resume` (`~4.3–4.5h` on `mps`) following explicit authorization.
