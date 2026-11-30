@@ -32,7 +32,7 @@ Rather than building a generic layer-graph framework, M18 targets `BaselineMLP(7
   - Sequential data/evaluation/forgetting structures (`StageSummary`, `SequentialExperimentResult`, `compute_forgetting_metrics`, `save_stage_checkpoint` in `research/training/continual.py`)
   - Plasticity probing and paired curve/seed inference (`research/training/plasticity_probe.py`, `research/analysis/plasticity_metrics.py`)
   - Pairwise correlation matrix helper (`compute_pearson_correlation_matrix` in `src/neuron_analysis.py`)
-  - Prior M9–M16 hash/seed collision collector (`collect_prior_hashes_and_seeds` in `experiments/milestone_16.py`)
+  - Prior M9–M15 seed plan helpers (`derive_replicate_seed_plan` in `experiments/milestone_14.py` and `derive_m15_seed_tuple` in `experiments/milestone_15.py`), extended cleanly inside `experiments/milestone_18.py` (`collect_prior_hashes_and_seeds`) with M16 seed/hash reservation and zero `matplotlib` import dependency so `.venv` runs cleanly using `requirements.txt` only.
 - **Minimally Extended:**
   - [`research/training/neuron_recycling.py`](../../research/training/neuron_recycling.py): Added optional `init_mode` (`"linear_default"` preserving M15 backward compatibility vs. `"kaiming_relu"` for M17/M18), `zero_bias`, and `zero_outgoing` to `reset_hidden_neurons`, alongside pre-existing `reset_adam_optimizer_state_for_neurons`.
 - **Newly Added:**

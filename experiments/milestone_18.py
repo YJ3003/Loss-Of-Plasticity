@@ -29,24 +29,29 @@ from typing import Any
 import numpy as np
 import torch
 
-from experiments.milestone_14 import M14_EVAL_STEPS
-from experiments.milestone_16 import (
-    M16ProbeSpec,
-    build_probe_task_from_spec,
-    collect_prior_hashes_and_seeds,
-)
+from experiments.milestone_14 import M14_EVAL_STEPS, derive_replicate_seed_plan
+from experiments.milestone_15 import derive_m15_seed_tuple
 from research.analysis.plasticity_metrics import (
     compare_probe_curves,
     compute_curve_metrics,
     evaluate_sub_epoch_probe,
     run_confirmatory_paired_analysis,
 )
-from research.datasets.mnist import DEFAULT_DATA_DIR, MNISTConfig, load_mnist
+from research.datasets.mnist import (
+    DEFAULT_DATA_DIR,
+    MNIST_MEAN,
+    MNIST_NUM_CLASSES,
+    MNIST_STD,
+    MNISTConfig,
+    load_mnist,
+)
 from research.datasets.permuted_mnist import (
+    PermutedImageDataset,
     PermutedMNISTConfig,
     create_permuted_mnist_tasks_from_datasets,
     generate_task_permutation,
 )
+from research.datasets.tasks import ContinualTask
 from research.models.mlp import BaselineMLP
 from research.reproducibility import (
     get_device_info,
@@ -100,13 +105,157 @@ class ComparativeReplicateSeedSpec:
         }
 
 
+@dataclass(frozen=True)
+class ProbeTaskSpec:
+    """Deterministic specification for one independent Permuted MNIST probe task."""
+
+    probe_index: int
+    probe_id: str
+    probe_perm_seed: int
+    permutation_sha256: str
+    fixed_points: int
+    permutation: tuple[int, ...]
+
+    def to_metadata_dict(self) -> dict[str, Any]:
+        return {
+            "probe_index": int(self.probe_index),
+            "probe_id": self.probe_id,
+            "probe_perm_seed": int(self.probe_perm_seed),
+            "permutation_sha256": self.permutation_sha256,
+            "fixed_points": int(self.fixed_points),
+        }
+
+
+def collect_prior_hashes_and_seeds(
+    *,
+    num_pixels: int = 784,
+    num_replicates: int = 5,
+) -> tuple[set[str], set[int]]:
+    """Collect all M9-M16 permutation SHA-256 digests and integer seeds without matplotlib."""
+    m14_specs = derive_replicate_seed_plan(num_replicates=num_replicates)
+    excluded_hashes: set[str] = set()
+    used_seeds: set[int] = {42, 43, 44, 10042, 20042}
+    used_m15: set[int] = set()
+
+    for r_idx, sp in enumerate(m14_specs, start=1):
+        used_seeds.update(
+            [
+                sp.history_model_init_seed,
+                sp.history_perm_seed,
+                sp.history_data_order_seed,
+                sp.probe_perm_seed,
+                sp.probe_shuffle_seed,
+                sp.fresh_init_seed,
+            ]
+        )
+        seen_h: set[str] = set()
+        for t in range(10):
+            _, digest, _ = generate_task_permutation(
+                num_pixels, sp.history_perm_seed, t, seen_hashes=seen_h
+            )
+            seen_h.add(digest)
+            excluded_hashes.add(digest)
+        _, p_digest, _ = generate_task_permutation(
+            num_pixels, sp.probe_perm_seed, 1, seen_hashes=seen_h
+        )
+        excluded_hashes.add(p_digest)
+
+        s1, s2, s3, used_m15 = derive_m15_seed_tuple(r_idx, used_seeds=used_m15)
+        used_seeds.update([s1, s2, s3])
+
+    # Reserve M16 5-probe & (r, p) block seeds as well (M16_MASTER_SEED = 16_000).
+    for p_idx in range(5):
+        salt = 0
+        while True:
+            p_seed = int(
+                np.random.default_rng(
+                    np.random.SeedSequence([16_000, 0, p_idx, salt])
+                ).integers(100_000, 999_999_999)
+            )
+            if p_seed not in used_seeds:
+                _, p_dig, _ = generate_task_permutation(
+                    num_pixels=num_pixels,
+                    seed=p_seed,
+                    task_index=1,
+                    seen_hashes=excluded_hashes,
+                )
+                used_seeds.add(p_seed)
+                excluded_hashes.add(p_dig)
+                break
+            salt += 1
+
+    for r_idx in range(1, num_replicates + 1):
+        for p_idx in range(5):
+            for tag in (1, 2):
+                salt = 0
+                while True:
+                    val = int(
+                        np.random.default_rng(
+                            np.random.SeedSequence([16_000, r_idx, p_idx, tag, salt])
+                        ).integers(100_000, 999_999_999)
+                    )
+                    if val not in used_seeds:
+                        used_seeds.add(val)
+                        break
+                    salt += 1
+
+    return excluded_hashes, used_seeds
+
+
+def build_probe_task_from_spec(
+    spec: ProbeTaskSpec,
+    *,
+    train_dataset: Any,
+    test_dataset: Any,
+    normalize: bool = True,
+) -> ContinualTask:
+    """Construct a zero-copy ``ContinualTask`` from a pre-verified ``ProbeTaskSpec``."""
+    perm = torch.tensor(spec.permutation, dtype=torch.int64)
+    permuted_train = PermutedImageDataset(train_dataset, perm)
+    permuted_test = PermutedImageDataset(test_dataset, perm)
+    sample_img, _ = train_dataset[0]
+    image_shape = tuple(int(dim) for dim in sample_img.shape)
+
+    return ContinualTask(
+        task_id=spec.probe_id,
+        task_index=spec.probe_index,
+        train_dataset=permuted_train,
+        test_dataset=permuted_test,
+        classes=tuple(range(MNIST_NUM_CLASSES)),
+        image_shape=image_shape,
+        transform_info={
+            "type": "pixel_permutation",
+            "is_identity": False,
+            "is_probe_task": True,
+            "num_pixels": len(spec.permutation),
+            "fixed_points": spec.fixed_points,
+            "probe_seed": int(spec.probe_perm_seed),
+            "permutation_sha256": spec.permutation_sha256,
+            "permutation": list(spec.permutation),
+        },
+        metadata={
+            "benchmark": "PermutedMNIST_M18ProbeBattery",
+            "description": f"M18/M19/M20 fixed independent probe {spec.probe_id} (seed={spec.probe_perm_seed})",
+            "normalization": {
+                "enabled": normalize,
+                "mean": list(MNIST_MEAN) if normalize else None,
+                "std": list(MNIST_STD) if normalize else None,
+            },
+        },
+        task_config={
+            "probe_seed": int(spec.probe_perm_seed),
+            "normalize": normalize,
+        },
+    )
+
+
 def derive_comparative_seed_and_probe_plan(
     *,
     cohort: str = "pilot",
     num_replicates: int | None = None,
     num_probes: int = 3,
     num_pixels: int = 784,
-) -> tuple[tuple[M16ProbeSpec, ...], tuple[ComparativeReplicateSeedSpec, ...]]:
+) -> tuple[tuple[ProbeTaskSpec, ...], tuple[ComparativeReplicateSeedSpec, ...]]:
     """Derive disjoint probe battery and replicate seed specs for pilot or confirmatory."""
     if cohort not in ("pilot", "confirmatory"):
         raise ValueError(f"cohort must be 'pilot' or 'confirmatory', got {cohort!r}.")
@@ -138,7 +287,7 @@ def derive_comparative_seed_and_probe_plan(
                 _draw_from(M18_PILOT_MASTER_SEED, pr, tag)
 
     # Generate fixed unseen probe battery for this cohort.
-    probe_specs: list[M16ProbeSpec] = []
+    probe_specs: list[ProbeTaskSpec] = []
     for p_idx in range(num_probes):
         salt = 0
         while True:
@@ -157,7 +306,7 @@ def derive_comparative_seed_and_probe_plan(
                 used_seeds.add(p_seed)
                 prior_hashes.add(digest)
                 probe_specs.append(
-                    M16ProbeSpec(
+                    ProbeTaskSpec(
                         probe_index=p_idx,
                         probe_id=f"{cohort}_probe_{p_idx}",
                         probe_perm_seed=p_seed,
@@ -200,7 +349,7 @@ def run_arm_replicate(
     *,
     arm_name: str,
     rep_spec: ComparativeReplicateSeedSpec,
-    probe_specs: tuple[M16ProbeSpec, ...],
+    probe_specs: tuple[ProbeTaskSpec, ...],
     mnist_bundle: Any,
     bundle_dir: Path,
     checkpoint_dir: Path,

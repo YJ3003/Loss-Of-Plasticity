@@ -9,8 +9,8 @@ import numpy as np
 import torch
 from torch.utils.data import TensorDataset
 
-from experiments.milestone_16 import collect_prior_hashes_and_seeds
 from experiments.milestone_18 import (
+    collect_prior_hashes_and_seeds,
     compute_comparative_bundle_statistics,
     derive_comparative_seed_and_probe_plan,
     run_arm_replicate,
