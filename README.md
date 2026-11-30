@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 16 — Phenomenon Validation & Characterization of History-Associated Plasticity Deficits** (crossed `5 × 5 × 3` independent-probe confirmatory validation confirming Outcome A: reproducible, probe-general operational deficit across `5/5` M14 `Adam(lr=0.001)` history replicates and `25/25` crossed cells at `H4` and `H9`, prior to mechanistic budget/norm ablations in Milestone 17).
+**Current Milestone:** **Milestone 17 — Research Transition, Targeted Method Audit & Intervention Protocol** (locked comparative 4-arm protocol transitioning into online `Vanilla`, `ReDo`, `CBP`, and `Proposed Utility + Redundancy` implementations in Milestone 18 and pilot/confirmatory evaluation in Milestones 19–20; zero code/experiments altered in M17).
 
 ---
 
@@ -27,6 +27,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── milestone_15_intervention_report.md   # M15 paired 4-arm intervention & retention report
 │       ├── milestone_16_protocol.md # M16 preregistered 5-probe validation protocol
 │       ├── milestone_16_report.md   # M16 phenomenon validation & heterogeneity report
+│       ├── milestone_17_transition_and_protocol.md # M17 method audit & 4-arm comparative protocol
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
@@ -851,3 +852,7 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
 - **Classification:** **Outcome A — Robust operational deficit** within `BaselineMLP` + `Adam(lr=0.001)` + Permuted MNIST.
 - **Report & Figures:** Full 17-section report in [`docs/research/milestone_16_report.md`](docs/research/milestone_16_report.md) and 3 diagnostic plots in [`results/milestone_16_20261130_validation/figures/`](results/milestone_16_20261130_validation/figures/fig1_adaptation_trajectories_by_stage.png).
 - **Tests:** `100` offline unit tests pass across Milestones 1–16 (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+### Milestone 17 (Research Transition, Targeted Method Audit & Intervention Protocol)
+- **Planning & Protocol Document ([`milestone_17_transition_and_protocol.md`](docs/research/milestone_17_transition_and_protocol.md)):** Audited M1–M16 reusable components, verified primary-source specifications for **Vanilla Backprop**, **ReDo** (`Sokar et al. 2023`, `arXiv:2302.12902`), **CBP** (`Dohare et al. 2024`, `Nature 632` / `arXiv:2306.13812`), and activation-similarity pruning/recycling overlap, locked our composite **Utility + Redundancy-Proxy** selection score (`P_i = 0.5(1 - u_tilde) + 0.5 R_tilde`, outgoing `fc2 = 0`, Adam slice clears), and established the two-stage (`n=2` pilot `M19` -> `n=5` confirmatory `M20`) comparative protocol and execution roadmap (`M18–M21`) without altering code or historical results.
+- **Tests:** Existing offline suite verified unchanged (`100` passed, `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).

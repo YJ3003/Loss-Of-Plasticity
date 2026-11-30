@@ -226,3 +226,12 @@
 - **Outcome Classification:** **Outcome A — Robust operational deficit** within the calibrated `BaselineMLP` + `Adam(lr=0.001)` + Permuted MNIST regime.
 - **Artifacts Saved:** `results/milestone_16_20261130_validation/` (`manifest.json`, `raw_metrics.json`, `statistical_analysis.json`, `cell_stage_metrics.csv`, `learning_curves.csv`, `sub_epoch_curves.csv`, `history_replicate_summaries.csv`, `runtime_log.csv`, `blocks/rep*.json`, `figures/fig1..fig3*.png`) and [`docs/research/milestone_16_report.md`](research/milestone_16_report.md).
 - **Tests Executed:** `python3 -m unittest discover -s tests -v` (`100` offline tests passed across Milestones 1–16; `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+---
+
+## Milestone 17 — Research Transition, Targeted Method Audit & Comparative Intervention Protocol *(Documentation Only)*
+
+- **Date (UTC):** `2026-11-30`
+- **Scope:** Planning and protocol-locking milestone transitioning from M1–M16 LoP validation to comparative online intervention testing (`M18–M20`). Zero experimental code or historical artifacts modified; zero new runs executed.
+- **Document Created:** [`docs/research/milestone_17_transition_and_protocol.md`](research/milestone_17_transition_and_protocol.md) — covers reusable infrastructure audit (`neuron_recycling.py`, `plasticity_probe.py`, `plasticity_metrics.py`, `milestone_16.py`), targeted primary-literature verification (`Sokar et al. 2023`, `arXiv:2302.12902` for ReDo; `Dohare et al. 2024`, `Nature 632` / `arXiv:2306.13812` for CBP; similarity-pruning overlap check), provisional `Utility + Redundancy` composite strategy, locked `4`-arm comparative protocol (`Vanilla`, `ReDo`, `CBP`, `Proposed`), two-stage (`n=2` pilot -> `n=5` confirmatory) statistical integrity plan, and execution roadmap (`M18–M21`).
+- **Tests Executed:** `python3 -m unittest discover -s tests -v` verified unchanged `100` passing offline tests (`2` optional live MNIST skipped).

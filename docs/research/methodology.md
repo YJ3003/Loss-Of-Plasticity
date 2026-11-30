@@ -96,6 +96,15 @@
 - **Hierarchical Replicate Inference:** Averages each replicate's `5` probe paired differences first into `n = 5` independent history-replicate summaries before running paired Student-$t$ ($df=4$), exact $2^5 = 32$ sign-flip tests, bootstrap sensitivity CIs, and per-probe heterogeneity diagnostics, accompanied by `3` automated diagnostic plots (`figures/fig1..3*.png`).
 - **Protocol & Validation Report:** Preregistered design in [`milestone_16_protocol.md`](milestone_16_protocol.md) and complete phenomenon-validation report in [`milestone_16_report.md`](milestone_16_report.md).
 
-## 12. Planned Protocols *(Not Yet Implemented)*
+## 12. Comparative Online Intervention Transition & Protocol (Milestone 17)
 
-- **Budget & Mechanistic Ablation Suite (Planned M17):** Probing `15–20`-epoch budgets plus controlled baseline ablations (`L2` weight decay, Shrink-and-Perturb, `fc2` head-reset, `Adam` vs. `SGD` effective update-scale controls) to explain *why* M16's `Adam` deficit emerges and whether/how it can be cleanly prevented before resuming continuous recycling algorithms.
+- **Targeted Method & Protocol Lock ([`milestone_17_transition_and_protocol.md`](milestone_17_transition_and_protocol.md)):** Transitions from phenomenon validation (`M1–M16`) to a locked `4`-arm online sequential continual-learning comparison protocol on `10`-task Permuted MNIST + `Adam(lr=0.001)`:
+  1. **Arm A (`Vanilla Backprop`):** Standard sequential baseline (`continual.py`).
+  2. **Arm B (`ReDo-Style`, Sokar et al. 2023):** Layer-mean normalized activation magnitude $s_i \le \tau$ (`tau=0.025`, evaluated every `F=250` steps on `N_win=512` recent training samples); incoming `fc1` Kaiming reinit, `fc1.bias=0`, `fc2.weight[:, i]=0`, Adam slice moments zeroed.
+  3. **Arm C (`Continual Backpropagation`, Dohare et al. 2024):** Running mean-corrected contribution utility ($\eta=0.99$, maturity `m=500`, fractional rate `rho=1e-4`), age reset, `fc1` Kaiming reinit, `fc1.bias=0`, `fc2.weight[:, i]=0`, Adam slice moments zeroed.
+  4. **Arm D (`Proposed Utility + Redundancy`):** Rank-percentile combination $P_i = 0.5(1-\tilde{u}_i) + 0.5\tilde{R}_i$ over mature units (`m=500`, matched rate `rho=1e-4`, evaluated every `F=250` steps on `N_win=512` training samples; constant `NaN` rows receive `R_i=0`), same safe zero-outgoing + Adam-slice reset.
+- **Two-Stage Evaluation Policy:** Separate `n=2` pilot (`M19`, bug check & feasibility only; fixed pre-run hyperparameters) from `n=5` confirmatory runs (`M20`) evaluating `H9` `3`-probe mean `Epoch-1` accuracy gap and historical retention.
+
+## 13. Planned Implementation Milestones *(Not Yet Implemented)*
+
+- **Baseline & Proposed Implementation (`M18`) -> Controlled Pilot (`M19`) -> Confirmatory 4-Arm Study (`M20`)**, deferring deeper mechanistic sweeps until confirmatory evidence warrants them.

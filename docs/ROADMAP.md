@@ -86,6 +86,11 @@ Evaluate the computational overhead, memory requirements, and execution efficien
 - Pause recycling algorithms and evaluate all `5` verified M14 `Adam(lr=0.001)` history replicates at `H0`, `H4`, and `H9` (`15` source checkpoints unchanged) across `5` fixed independent Permuted MNIST probes (`experiments/milestone_16.py`, [`docs/research/milestone_16_protocol.md`](docs/research/milestone_16_protocol.md)).
 - Classify as **Outcome A — Robust operational deficit** within the calibrated regime: `H9` 5-probe mean Epoch-1 gap `= -2.626 ± 0.314 pp` ($t = -18.68, p = 0.000048$, exact sign-flip $p = 0.0625$, `25/25` crossed cells negative at both Ep 1 and Ep 5 across `H4` and `H9`), documented in [`docs/research/milestone_16_report.md`](docs/research/milestone_16_report.md).
 
+## Milestone 17: Research Transition, Targeted Method Audit & Comparative Protocol *(Completed)*
+- Complete targeted primary-source audit (`Vanilla Backprop`, `ReDo` Sokar et al. 2023, `CBP` Dohare et al. 2024, similarity/correlation overlap) and lock the `4`-arm comparative experimental protocol, `Utility + Redundancy` specification, and statistical integrity / two-stage (`M18–M21`) roadmap in [`docs/research/milestone_17_transition_and_protocol.md`](docs/research/milestone_17_transition_and_protocol.md).
+
 ## Planned Future Milestones *(Not Yet Implemented)*
-1. **Milestone 17 — Longer-Budget & Mechanistic Ablation Study**: Test `15–20`-epoch probe budgets plus controlled baseline ablations (`L2` weight decay, Shrink-and-Perturb, `fc2` head reset) to isolate the optimization/norm driver of M16's deficit before resuming continuous task-boundary recycling.
-2. **Milestone 18 — Interactive Visualization Layer**: Connect a lightweight viewer directly to the Python research engine's state snapshots without duplicating model logic.
+1. **Milestone 18 — Online Intervention Implementations & Unit Tests**: Implement faithful online `ReDo` (`s_i <= tau`), `CBP` (mean-corrected utility + maturity + $\rho$ + zero outgoing weights + Adam slice clears), and `Proposed Utility + Redundancy` alongside comprehensive unit tests.
+2. **Milestone 19 — Controlled `n = 2` Intervention Pilot**: Verify runtime, replacement budgets, and bug-free execution across all `4` arms prior to confirmatory launch.
+3. **Milestone 20 — Confirmatory `n = 5` Comparative 4-Arm Study & Analysis**: Execute matched paired `4`-arm runs on `10`-task Permuted MNIST `Adam(lr=0.001)` (`H0, H4, H9` multi-probe plasticity + historical retention).
+4. **Milestone 21 — Mechanism Follow-Up (Conditional) / Interactive Visualization Layer**: Investigate underlying drivers or build read-only visualization UI if confirmatory comparisons warrant it.
