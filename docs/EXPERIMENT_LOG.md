@@ -205,3 +205,24 @@
   - Post-probe retention: `baseline = 45.68%`, `similarity = 44.72%` (`-0.964 pp`), `random = 42.75%` (`-2.927 pp`), giving **`similarity - random = +1.962 ± 1.207 pp` (`5/5` pos, $p = 0.0220$)**.
 - **Artifacts Saved:** `results/milestone_15_20261130_intervention/` (`manifest.json`, `raw_metrics.json`, `statistical_analysis.json`, 6 CSVs, `selection/*.npz`), branch checkpoints under `checkpoints/milestone_15_milestone_15_20261130T113225Z_intervention/`, and [`docs/research/milestone_15_intervention_report.md`](research/milestone_15_intervention_report.md).
 - **Tests Executed:** `python3 -m unittest discover -s tests -v` (`97` offline tests passed across Milestones 1–15; `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+---
+
+## Milestone 16 — Phenomenon Validation & Characterization of History-Associated Plasticity Deficits (`experiments/milestone_16.py`)
+
+- **Bundle ID:** `milestone_16_20261130T115910Z_validation` (`results/milestone_16_20261130_validation/`)
+- **Date (UTC):** `2026-11-30`
+- **Preregistered Commit:** `e1d859c7c3b1b9b1bd6340cb4e4e2bf16e47a9fc` (`main`, `working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Protocol:** [`docs/research/milestone_16_protocol.md`](research/milestone_16_protocol.md) (`5` M14 `Adam(lr=0.001)` history replicates × `3` stages `H0, H4, H9` × `5` fixed independent probes `probe_0..probe_4` = `75` experienced + `25` paired fresh `5`-epoch runs + sub-epoch checks; `0` failures; all `15` M14 source checkpoints SHA-256 unchanged).
+- **Command (`mps`, `caffeinate -i`, `4,342.1s ≈ 72.4 min` active, peak RSS `723.3 MB`):** `python3 -u -m experiments.milestone_16 --bundle-dir results/milestone_16_20261130_validation --resume`
+- **Primary Endpoint (`H9` 5-Probe Mean Epoch-1 Accuracy Gap Across `n=5` Histories):**
+  - Replicate values: `[-2.820, -2.590, -3.050, -2.388, -2.280] pp` (`5/5` negative)
+  - **`-2.626 ± 0.314 pp`** (`95% CI [-3.016, -2.235]`, $t = -18.68, df = 4, p = 0.000048$, exact sign-flip $p = 0.0625$, $d_z = -8.36$, LOO `[-2.712, -2.520]`).
+- **Stage Progression & Budget Persistence (`n=5` Histories):**
+  - `Ep1` gap: `H0 = -0.120 ± 0.065` ($p = 0.015$) → `H4 = -1.651 ± 0.198` ($p = 0.00005$) → `H9 = -2.626 ± 0.314 pp`.
+  - `Ep5` final gap: `H0 = -0.058 ± 0.027` → `H4 = -0.508 ± 0.035` → `H9 = -0.833 ± 0.172 pp` ($p = 0.00042$, `0.97` threshold missed in `16/25` `H9` runs vs. `0/25` fresh; `final_loss_gap = +0.0428 ± 0.0061`).
+  - `step=25`: `62.32%` (`H9`) vs. `84.76%` (`fresh`), paired with Epoch-0 loss `14.72` vs. `2.32`.
+- **Probe Heterogeneity (`probe_0..probe_4`):** **`25/25` (`100%`)** of `H4` and `H9` pairings were negative at both Epoch 1 (`-1.81` to `-3.62 pp`) and Epoch 5 (`-0.22` to `-1.29 pp`); probe means at `H9` ranged `-2.25` to `-2.90 pp` (`Ep1`) and `-0.62` to `-1.02 pp` (`Ep5`).
+- **Outcome Classification:** **Outcome A — Robust operational deficit** within the calibrated `BaselineMLP` + `Adam(lr=0.001)` + Permuted MNIST regime.
+- **Artifacts Saved:** `results/milestone_16_20261130_validation/` (`manifest.json`, `raw_metrics.json`, `statistical_analysis.json`, `cell_stage_metrics.csv`, `learning_curves.csv`, `sub_epoch_curves.csv`, `history_replicate_summaries.csv`, `runtime_log.csv`, `blocks/rep*.json`, `figures/fig1..fig3*.png`) and [`docs/research/milestone_16_report.md`](research/milestone_16_report.md).
+- **Tests Executed:** `python3 -m unittest discover -s tests -v` (`100` offline tests passed across Milestones 1–16; `2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).

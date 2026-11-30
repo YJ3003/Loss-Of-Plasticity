@@ -20,7 +20,8 @@ Investigate loss of plasticity during continual learning, neuron dormancy and re
 
 Evaluate the computational overhead, memory requirements, and execution efficiency of the proposed neuron recycling mechanism across CPU and GPU architectures, investigating its scalability with model size and batch size.
 
-> **Current Validation Status:** **Neither Research Objective 1 nor Research Objective 2 has been experimentally validated yet.** Milestones 1–8 have established the mathematical reference engine (`src/`), PyTorch baseline infrastructure, and the Permuted MNIST continual-learning task stream. Continual learning runs, plasticity measurements, redundancy interventions, and hardware benchmarks remain planned future work.
+> **Current Validation Status (Updated After Milestone 16):**
+> - **Learning Dynamics & Phenomenon Validation (Objective 1):** Under `10`-task Permuted MNIST (`BaselineMLP 784->256->10`, `Adam lr=0.001`), Milestones 14 and 16 established a reproducible, probe-general operational adaptation deficit (`H9` Epoch-1 mean gap `-2.63 ± 0.31 pp` and Epoch-5 gap `-0.83 ± 0.17 pp` across all `5/5` history replicates and `25/25` crossed pairings across `5` independent probes, $t = -18.68, p = 0.00005$; monotonic across `H0 -> H4 -> H9`; contrasted with positive `+1.61 pp` gaps under matched `SGD lr=0.05`). Under M15's one-shot `10%` (`k=26`) `H9` intervention pilot, similarity selection improved Epoch-1 adaptation (`+0.61 pp`) and preserved `+1.96 pp` more post-probe retention than uniform random recycling, but did not yield statistically significant Epoch-5 improvement (`+0.21 pp`, $p = 0.106$) or beat random recycling in final probe accuracy (`-0.04 pp`). Mechanistic ablations (longer probe budgets, `fc1` norm/bias drift vs. `Adam` controls, continuous task-boundary interventions) and formal CPU/GPU scaling benchmarks (**Objective 2**) remain open future work.
 
 ## Distinction Between Status Categories
 

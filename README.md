@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 15 — Controlled Neuron Recycling Intervention Pilot** (paired `n=5` branch-from-`H9` intervention pilot comparing untouched baseline, uniform `random`, strict `dormancy <= 1%`, and top-5 `|Pearson r|` `similarity` at `k = 26/256 ≈ 10.16%`, testing operational probe adaptation recovery vs. 10-task retention cost prior to online task-boundary recycling in Milestone 16).
+**Current Milestone:** **Milestone 16 — Phenomenon Validation & Characterization of History-Associated Plasticity Deficits** (crossed `5 × 5 × 3` independent-probe confirmatory validation confirming Outcome A: reproducible, probe-general operational deficit across `5/5` M14 `Adam(lr=0.001)` history replicates and `25/25` crossed cells at `H4` and `H9`, prior to mechanistic budget/norm ablations in Milestone 17).
 
 ---
 
@@ -25,6 +25,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── milestone_14_confirmatory_report.md   # M14 multi-seed validation & diagnostics report
 │       ├── milestone_15_intervention_protocol.md # M15 preregistered recycling intervention protocol
 │       ├── milestone_15_intervention_report.md   # M15 paired 4-arm intervention & retention report
+│       ├── milestone_16_protocol.md # M16 preregistered 5-probe validation protocol
+│       ├── milestone_16_report.md   # M16 phenomenon validation & heterogeneity report
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
 │   ├── milestone_08_task_inspection.json        # Structured Milestone 8 report
@@ -34,7 +36,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_12_20261129T113816Z_validation/# Milestone 12 audit & sensitivity outputs
 │   ├── milestone_13_20261129T122747Z_calibration/# Milestone 13 candidate benchmark calibration
 │   ├── milestone_14_20261129_confirmatory/      # Milestone 14 n=5 confirmatory tables & summaries
-│   └── milestone_15_20261130_intervention/      # Milestone 15 n=5 4-arm recycling bundle
+│   ├── milestone_15_20261130_intervention/      # Milestone 15 n=5 4-arm recycling bundle
+│   └── milestone_16_20261130_validation/        # Milestone 16 5x5x3 probe battery & PNG figures
 ├── src/                    # Educational/reference NumPy engine (Milestones 1–5)
 │   ├── __init__.py
 │   ├── activations.py      # Element-wise sigmoid implementation
@@ -83,7 +86,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_12.py     # Protocol validation, sensitivity sweeps & multi-seed runs
 │   ├── milestone_13.py     # Controlled candidate calibration across tasks & optimizers
 │   ├── milestone_14.py     # Confirmatory n=5 Adam vs. SGD study & neuron diagnostics
-│   └── milestone_15.py     # Paired n=5 4-arm H9 neuron-recycling intervention pilot
+│   ├── milestone_15.py     # Paired n=5 4-arm H9 neuron-recycling intervention pilot
+│   └── milestone_16.py     # Crossed 5x5x3 independent-probe phenomenon validation battery
 └── tests/
     ├── __init__.py
     ├── test_network.py             # Milestone 1 tests (shapes, math, bounds, determinism)
@@ -104,7 +108,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
     ├── test_plasticity_metrics.py  # Milestone 12 tests (AUC, sub-epoch, CI & stage filter)
     ├── test_label_permuted_mnist.py # Milestone 13 tests (Label-Permuted MNIST & Adam)
     ├── test_confirmatory_m14.py    # Milestone 14 tests (seed isolation, sign-flip, stats)
-    └── test_neuron_recycling_m15.py # Milestone 15 tests (selection, reset & Adam state slices)
+    ├── test_neuron_recycling_m15.py # Milestone 15 tests (selection, reset & Adam state slices)
+    └── test_validation_m16.py      # Milestone 16 tests (5-probe uniqueness, resume & figures)
 ```
 
 ---
@@ -837,3 +842,12 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
   - **Dormancy Limitation:** Pooled Tasks `0..9` activation rates never fell below `3.5%`, leaving `eligible = 0/256` across all `5/5` replicates (`vs. 71–84 / 256` dormant on Task `9` alone).
 - **Report:** Full 29-section report in [`docs/research/milestone_15_intervention_report.md`](docs/research/milestone_15_intervention_report.md).
 - **Tests:** `97` offline unit tests pass across Milestones 1–15 (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
+
+### Milestone 16 (Phenomenon Validation & Characterization of History-Associated Plasticity Deficits)
+- **Preregistered Protocol ([`milestone_16_protocol.md`](docs/research/milestone_16_protocol.md)):** Paused recycling interventions and evaluated all `5` verified M14 `Adam(lr=0.001)` history replicates at `H0`, `H4`, and `H9` (`15` source checkpoints unchanged) across `5` independently generated Permuted MNIST probe tasks (`75` experienced + `25` paired fresh `5`-epoch runs + sub-epoch checks, `4,342.1s ≈ 72.4 min` on `mps`, peak RSS `723.3 MB`).
+- **Validation Results (`results/milestone_16_20261130_validation/`):**
+  - **Primary Endpoint (`H9` 5-Probe Mean Epoch-1 Gap across `n=5` Histories):** **`-2.626 +/- 0.314 pp`** (`95% CI [-3.016, -2.235]`, `t = -18.68, p = 0.000048`, exact sign-flip `p = 0.0625`, `5/5` negative replicates: `[-2.820, -2.590, -3.050, -2.388, -2.280]`).
+  - **Cross-Stage & Probe Robustness:** Deficit grew monotonically (`H0: -0.120` → `H4: -1.651` → `H9: -2.626 pp` at `Ep1`; `-0.058 -> -0.508 -> -0.833 pp` at `Ep5`), with **`25/25` (`100%`)** of crossed cells negative at both `H4` and `H9` (`Ep1` and `Ep5`), `16/25` `H9` runs failing to reach `97%` (`vs. 0/25` fresh), and `step=25` lag (`62.32%` vs. `84.76%` fresh) paired with `6.3x` higher Epoch-0 loss (`14.72` vs. `2.32`).
+- **Classification:** **Outcome A — Robust operational deficit** within `BaselineMLP` + `Adam(lr=0.001)` + Permuted MNIST.
+- **Report & Figures:** Full 17-section report in [`docs/research/milestone_16_report.md`](docs/research/milestone_16_report.md) and 3 diagnostic plots in [`results/milestone_16_20261130_validation/figures/`](results/milestone_16_20261130_validation/figures/fig1_adaptation_trajectories_by_stage.png).
+- **Tests:** `100` offline unit tests pass across Milestones 1–16 (`2` optional live MNIST integration tests skipped unless `RUN_MNIST_INTEGRATION=1`).
