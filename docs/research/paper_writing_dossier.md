@@ -2,10 +2,10 @@
 
 > **Purpose:** Single authoritative, publication-ready reference consolidating the problem formulation, calibrated continual-learning benchmark, formal equations, verified empirical tables (`M14–M19`), methodological guardrails, bibliography, reproducibility specifications, and artifact index across **Milestones 1–19** for drafting the research paper.
 >
-> **Status Boundary (`2026-11-30`):**
-> - **Confirmatory Established Evidence:** M14 (`n=5` `Adam` vs `SGD`), M16 (`5 × 5 × 3` independent probe battery).
+> **Status Boundary (`2026-12-01`):**
+> - **Confirmatory Established Evidence:** M14 (`n=5` `Adam` vs `SGD`), M16 (`5 × 5 × 3` independent probe battery), **M20 (`n=5` 4-arm online confirmatory comparison)**.
 > - **Exploratory / Pilot Intervention Evidence:** M15 (one-shot `H9` recycling, `n=5`), M19 (`4`-arm online pilot sanity check, `n=2`, non-confirmatory).
-> - **Confirmatory 4-Arm Comparative Evidence (`M20`, `n=5`):** **Pending launch** (explicit placeholders marked `[TBD — M20]` below).
+> - **Next Follow-Up:** Potential exploratory ablations ($\alpha$-weight / utility-gating Pareto sweep) await explicit user authorization.
 
 ---
 
@@ -19,7 +19,7 @@
 - **Context:** Sequential training on non-stationary continual-learning tasks can impair a network's ability to adapt to future tasks, alongside growing weight norms, biased representations, and dormant or highly correlated hidden units.
 - **Calibrated Phenomenon (`M14`, `M16`):** On `10`-task Permuted MNIST with `BaselineMLP(784 -> 256 -> 10)` trained under `Adam(lr=0.001)`, experienced checkpoints reproducibly lag matched fresh networks on unseen probe tasks across `5/5` independent histories and `25/25` crossed `(replicate × probe)` pairings at `H4` and `H9` (`H9` 5-probe Epoch-1 gap: **`-2.626 ± 0.314 pp`**, $t = -18.68, df = 4, p = 0.000048$; Epoch-5 gap: **`-0.833 ± 0.172 pp`**, with `16/25` missing `97%` vs. `0/25` fresh), contrasting sharply with positive warm-start transfer under matched `SGD(lr=0.05)` controls (`+1.606 ± 0.279 pp`, $p = 0.0002$).
 - **From One-Shot Reset (`M15`) to Continuous Online Recycling (`M17–M20`):** One-shot recycling of `k = 26/256` (`10.16%`) neurons at `H9` improved Epoch-1 adaptation (`+0.614 ± 0.272 pp`, $p = 0.0072$) and preserved `+1.962 ± 1.207 pp` better post-probe retention than random resetting ($p = 0.0220$), but failed to recover final Epoch-5 probe accuracy significantly (`+0.208 ± 0.224 pp`, $p = 0.1062$) and revealed pooled-task dormancy failure (`0/256` eligible at `<= 1%`). Motivated by primary-source **ReDo** (`Sokar et al. 2023`) and **Continual Backpropagation (CBP)** (`Dohare et al. 2024`), we evaluate online continuous neuron recycling (outgoing weights zeroed + Adam slice moment clearing preserving surviving `step`) across four paired arms: `Vanilla`, `ReDo (tau=0.025)`, `CBP (eta=0.99, m=500, rho=1e-4)`, and a joint `Utility + Redundancy-Proxy` rank-percentile rule (`alpha=0.5`, matched `rho=1e-4`).
-- **M19 Sanity Pilot (`n=2`) & Pending Confirmatory Results (`M20`, `n=5`):** Pilot execution (`103.2 min` on `mps`, `0` failures) confirmed clean algorithmic divergence (`CBP` vs `Utility+Redundancy` `2–12/1,128` positional matches), an `~11.9x` higher replacement volume under `ReDo` (`13.3k–13.5k` vs `~1.13k`), and paired plasticity–retention trade-offs. `[Insert M20 n=5 confirmatory results upon completion.]`
+- **M19 Sanity Pilot (`n=2`) & M20 Confirmatory Findings (`n=5`, `c1bc88f`):** After pilot verification (`103.2 min`), full `n=5` sequential runs (`15,143s ≈ 4.21h` on `mps`, `20/20` completed, `0` failures) establish that continuous recycling significantly improves `H9` Epoch-1 probe accuracy over `Vanilla` (`Utility + Redundancy`: `+1.168 ± 0.225 pp`, $p = 0.00031$; `CBP`: `+0.673 ± 0.180 pp`, $p = 0.00112$; `ReDo`: `+1.364 ± 0.217 pp`, $p = 0.00015$), raising `>=97%` attainment from `3/15` (`Vanilla`) to `12/15` (`CBP`) and `15/15` (`Utility + Redundancy`, `ReDo`). At matched rate $\rho = 10^{-4}$ (`1,128` vs. `1,131` resets), `Utility + Redundancy` outperforms `CBP` on `H9` Ep1 (`+0.495 ± 0.125 pp`, $p = 0.00090$, `5/5` pos), Post-Start Mean (`+0.384 pp`, $p = 0.00046$), and AUC (`+0.258 pp`, $p = 0.00092$), while matching `ReDo` on Ep5 (`+0.071 pp`, $p = 0.423$) with `~12.2x` fewer resets (`1,128` vs. `13,734`) and `+5.687 pp` better historical retention ($p = 0.0033$). Critically, however, `Utility + Redundancy` sacrifices `-5.898 pp` historical `seen_tasks_mean` vs. `CBP` (`38.60%` vs `44.50%`, $p = 0.0204$) by rotating resets across `232–243` unique neurons (`~44x` higher utility) rather than confining resets to `165–188` lowest-utility units — establishing a clear plasticity–retention Pareto trade-off.
 
 ### Strict Claims Boundary (What the Paper MAY vs. MUST NOT Claim)
 
@@ -159,14 +159,18 @@ Let `fc1` have weights $W^{(1)} \in \mathbb{R}^{256 \times 784}$, biases $b^{(1)
 
 *Key `M19` mechanistic note for paper discussion:* Under locked primary-source thresholds, `ReDo` triggers `~11.9x` higher turnover than `CBP` / `Utility + Redundancy` and trades `~22.1 pp` historical accuracy vs `vanilla` (`~10.6 pp` for `CBP`, `~15.6 pp` for `Utility + Redundancy`). At matched budget (`1,131` vs `1,128`), `CBP` and `Utility + Redundancy` share only `2–12 / 1,128` positional choices while spreading resets across `234–239` vs. `171–173` unique units.
 
-### Table 4 — Confirmatory 4-Arm Study (`M20`, `n=5`) `[TBD — Populate After M20 Execution]`
+### Table 4 — Confirmatory 4-Arm Study (`M20`, `n=5`, `results/milestone_20_confirmatory/`)
 
-| Confirmatory Contrast (`M20`, `n=5`) | `H9` `Ep1` Gap Diff (`pp`) | `H9` `Ep5` Gap Diff (`pp`) | `H9` `AUC` Gap Diff | `seen_tasks_mean` Diff (`pp`) | Student-$t$ ($df=4$) / Sign-Flip $p$ |
+| Confirmatory Contrast (`M20`, `n=5`) | `H9` `Ep1` Gap Diff (`pp`) | `H9` `Ep5` Gap Diff (`pp`) | `H9` `AUC` Gap Diff (`pp`) | `seen_tasks_mean` Diff (`pp`) | Student-$t$ ($df=4$) / Sign-Flip $p$ (`Ep1`) |
 |---|---|---|---|---|---|
-| `utility_redundancy - vanilla` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `utility_redundancy - cbp` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `cbp - vanilla` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
-| `redo - vanilla` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` | `[TBD]` |
+| `utility_redundancy - vanilla` | `+1.168 ± 0.225` | `+0.501 ± 0.147` | `+0.615 ± 0.164` | `-16.939 ± 2.625` | `+11.62` ($p = 0.00031$) / `0.0625` (`5/0`) |
+| `utility_redundancy - cbp` | `+0.495 ± 0.125` | `+0.208 ± 0.187` | `+0.258 ± 0.066` | `-5.898 ± 3.542` | `+8.84` ($p = 0.00090$) / `0.0625` (`5/0`) |
+| `cbp - vanilla` | `+0.673 ± 0.180` | `+0.293 ± 0.150` | `+0.356 ± 0.190` | `-11.041 ± 4.009` | `+8.35` ($p = 0.00112$) / `0.0625` (`5/0`) |
+| `redo - vanilla` | `+1.364 ± 0.217` | `+0.431 ± 0.170` | `+0.872 ± 0.283` | `-22.625 ± 1.914` | `+14.08` ($p = 0.00015$) / `0.0625` (`5/0`) |
+| `utility_redundancy - redo` | `-0.196 ± 0.153` | `+0.071 ± 0.177` | `-0.257 ± 0.225` | `+5.687 ± 2.033` | `-2.87` ($p = 0.04558$) / `0.0625` (`0/5`) |
+| `redo - cbp` | `+0.691 ± 0.076` | `+0.137 ± 0.150` | `+0.515 ± 0.266` | `-11.585 ± 2.406` | `+20.29` ($p = 0.00004$) / `0.0625` (`5/0`) |
+
+*Matched-budget capacity note:* At `1,131` vs `1,128` resets, `CBP` concentrated resets on `165–188` lowest-utility units (`mean u=0.00127`), whereas `Utility + Redundancy` recycled `232–243` unique units (`mean u=0.05643`), driving both higher `H9` probe plasticity (`+0.495 pp` Ep1) and faster historical forgetting (`-5.898 pp` `seen_tasks_mean`) — a key empirical correction over M15 one-shot expectations.
 
 ---
 
@@ -201,4 +205,4 @@ Let `fc1` have weights $W^{(1)} \in \mathbb{R}^{256 \times 784}$, biases $b^{(1)
 | M17 Transition | `d534bdd` | [`milestone_17_transition_and_protocol.md`](milestone_17_transition_and_protocol.md) | Protocol Lock |
 | M18 Implementation | `a5057f1` / `ce71895` | [`milestone_18_implementation_report.md`](milestone_18_implementation_report.md) | [`online_interventions.py`](../../research/training/online_interventions.py), [`experiments/milestone_18.py`](../../experiments/milestone_18.py) |
 | M19 Pilot (`n=2`) | `ce71895` (`767ac7e` docs) | [`milestone_19_pilot_report.md`](milestone_19_pilot_report.md) | [`results/milestone_pilot_20261130T161223Z/`](../../results/milestone_pilot_20261130T161223Z/manifest.json) |
-| M20 Confirmatory | `[Pending]` | `[TBD — milestone_20_confirmatory_report.md]` | `--cohort confirmatory --num-replicates 5 --bundle-dir results/milestone_20_confirmatory --resume` |
+| M20 Confirmatory | `c1bc88f` | [`milestone_20_confirmatory_report.md`](milestone_20_confirmatory_report.md) | [`results/milestone_20_confirmatory/`](../../results/milestone_20_confirmatory/manifest.json) |

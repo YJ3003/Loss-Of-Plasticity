@@ -2,7 +2,7 @@
 
 An incremental, from-scratch NumPy research codebase built to study individual neuron behavior, redundant representations, and plasticity preservation in continual learning.
 
-**Current Milestone:** **Milestone 19 — Controlled `n = 2` Four-Arm Intervention Pilot (`PASS` Ready for M20)** (executed all `8` pilot runs cleanly in `103.2 min` on `mps` with zero failures/NaNs, verified `--resume` safety, confirmed `CBP` vs. `Utility + Redundancy` selection divergence and `ReDo` turnover scaling; awaiting explicit authorization to launch M20 confirmatory `n = 5`).
+**Current Milestone:** **Milestone 20 — Confirmatory `n = 5` Four-Arm Comparative Study (`20/20` Complete)** (executed sequentially across all four locked arms on `mps` in `4h 12m`; confirmed `Utility + Redundancy` significantly outperforms both `Vanilla` and matched-budget `CBP` on `H9` probe adaptation while uncovering a `-5.90 pp` retention trade-off vs. `CBP` and `+5.69 pp` retention advantage over high-churn `ReDo`).
 
 ---
 
@@ -30,6 +30,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │       ├── milestone_17_transition_and_protocol.md # M17 method audit & 4-arm comparative protocol
 │       ├── milestone_18_implementation_report.md   # M18 4-arm online engine & test report
 │       ├── milestone_19_pilot_report.md            # M19 n=2 4-arm pilot sanity & readiness report
+│       ├── milestone_20_confirmatory_report.md     # M20 n=5 4-arm confirmatory comparative report
 │       ├── paper_writing_dossier.md                # Consolidated paper-ready reference, equations & tables
 │       └── research_question.md # Research objectives, questions, and scope
 ├── results/
@@ -42,7 +43,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 │   ├── milestone_14_20261129_confirmatory/      # Milestone 14 n=5 confirmatory tables & summaries
 │   ├── milestone_15_20261130_intervention/      # Milestone 15 n=5 4-arm recycling bundle
 │   ├── milestone_16_20261130_validation/        # Milestone 16 5x5x3 probe battery & PNG figures
-│   └── milestone_pilot_20261130T161223Z/        # Milestone 19 n=2 4-arm pilot bundle & manifest
+│   ├── milestone_pilot_20261130T161223Z/        # Milestone 19 n=2 4-arm pilot bundle & manifest
+│   └── milestone_20_confirmatory/               # Milestone 20 n=5 4-arm confirmatory bundle & manifest
 ├── src/                    # Educational/reference NumPy engine (Milestones 1–5)
 │   ├── __init__.py
 │   ├── activations.py      # Element-wise sigmoid implementation
@@ -873,3 +875,8 @@ For hidden neuron $j \in \{0, \dots, H-1\}$ with column vector $a_j = A_{:, j} \
 - **Pilot Execution ([`results/milestone_pilot_20261130T161223Z/`](results/milestone_pilot_20261130T161223Z/manifest.json)):** Executed `python3 -u -m experiments.milestone_18 --cohort pilot --num-replicates 2 --resume` (`ce71895`, `mps`, `6,194.2s ≈ 103.2 min`) across all `8` arm-replicates (`0` failures, `0` non-finite metrics) and verified `1.202s` `--resume` caching with byte-identical `manifest.json`.
 - **Pilot Findings *(Descriptive `n = 2`, Non-Confirmatory)*:** `ReDo` triggered `13,504`/`13,322` resets (`~11.9x` higher turnover than `CBP` `1,131` and `Utility + Redundancy` `1,128`); `CBP` vs. `Utility + Redundancy` diverged cleanly (`2–12 / 1,128` positional matches, `234–239` vs. `171–173` unique units recycled). `H9` 3-probe `Ep1` gaps averaged `vanilla -2.92`, `redo -1.25`, `cbp -1.83`, `utility_redundancy -1.37 pp`, paired with `seen_tasks_mean` retention of `54.61%`, `32.51%`, `44.03%`, and `38.97%`.
 - **Report & Verdict:** [`docs/research/milestone_19_pilot_report.md`](docs/research/milestone_19_pilot_report.md) (`PASS` — ready for M20 pending explicit authorization).
+
+### Milestone 20 (Confirmatory `n = 5` Comparative Four-Arm Study)
+- **Confirmatory Execution ([`results/milestone_20_confirmatory/`](results/milestone_20_confirmatory/manifest.json)):** Executed all `4 arms × 5 replicates = 20` confirmatory runs sequentially per arm at commit `c1bc88f4e9d7dcc67fbb48aed0576a48b22ac113` (`15,143s ≈ 4h 12m` on `mps`, `0` failures, `0` non-finite metrics, `0` seed/hash collisions across M9–M19, byte-identical `--resume` verified in `1.065s`).
+- **Confirmatory Results (`H9`, `n = 5`):** `Utility + Redundancy` beat `Vanilla` by **`+1.168 ± 0.225 pp`** (`Ep1`, $p = 0.00031$) and beat matched-budget `CBP` (`1,128` vs. `1,131` resets) by **`+0.495 ± 0.125 pp`** (`Ep1`, $p = 0.00090$, `5/5` pos) and **`+0.258 ± 0.066 pp`** (`AUC`, $p = 0.00092$), reaching `>=97%` on `15/15` runs vs. `12/15` (`CBP`) and `3/15` (`Vanilla`). However, rotating across `232–243` unique units (`vs. 165–188` in `CBP`) traded `-5.898 ± 3.542 pp` historical `seen_tasks_mean` vs. `CBP` ($p = 0.0204$) while remaining `+5.687 pp` higher than `ReDo` ($p = 0.0033$, `13,734` resets).
+- **Reports:** [`docs/research/milestone_20_confirmatory_report.md`](docs/research/milestone_20_confirmatory_report.md) & consolidated [`docs/research/paper_writing_dossier.md`](docs/research/paper_writing_dossier.md).

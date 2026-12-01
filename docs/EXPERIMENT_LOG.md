@@ -271,3 +271,20 @@
   - `seen_tasks_mean`: `vanilla 54.61%`, `cbp 44.03%`, `utility_redundancy 38.97%`, `redo 32.51%`.
 - **Documents Created:** [`docs/research/milestone_19_pilot_report.md`](research/milestone_19_pilot_report.md) (`PASS` verdict for M20, awaiting explicit authorization).
 - **Tests Verified Unchanged:** `.venv/bin/python -m unittest tests.test_online_interventions_m18 -v` (`7` passed in `0.314s`) and `python3 -m unittest discover -s tests -v` (`107` offline passed, `2` optional live MNIST skipped).
+
+---
+
+## Milestone 20 — Confirmatory `n = 5` Comparative Four-Arm Study (`experiments/milestone_18.py --cohort confirmatory`)
+
+- **Bundle ID:** `results/milestone_20_confirmatory/` (`manifest.json` + `20` `arm_runs/*.json`)
+- **Date (UTC):** `2026-11-30` → `2026-12-01` (`20:03:32Z` → `00:15:55Z`, `15,143s ≈ 4h 12m 23s` wall on `mps` under `caffeinate -i`, peak RSS `554.2–608.2 MB`)
+- **Launch Commit:** `c1bc88f4e9d7dcc67fbb48aed0576a48b22ac113` (`main`, `working_tree_clean=True`, `changes_present_at_launch=False`)
+- **Execution Command:** Sequential per-arm loop (`for arm in vanilla redo cbp utility_redundancy all; do python3 -u -m experiments.milestone_18 --arm "$arm" --cohort confirmatory --num-replicates 5 --bundle-dir results/milestone_20_confirmatory --resume; done`)
+- **Integrity & Verification:** `20/20` completed (`failed_runs: []`, `0` missing files, `0` non-finite metrics, `0` seed/hash collisions across M9–M16 and M19; standalone `--resume` re-run finished in `1.065s` with byte-identical `manifest.json`).
+- **Replacement Accounting (`n = 5`):** `vanilla = 0`, `redo = 13,734.0 ± 663.8` (`53.65x` turnover, `elig 7..112`), `cbp = 1,131.0 ± 0.0` (`4.42x`, `165–188` unique units, `mean u=0.00127`), `utility_redundancy = 1,128.0 ± 0.0` (`4.41x`, `232–243` unique units, `mean u=0.05643`, `mean r=0.6359`, only `1–8 / 1,128` positional matches vs. `cbp`).
+- **Confirmatory `H9` Endpoints (`n = 5`, $df = 4$, Exact Sign-Flip $p = 0.0625$ for all unanimous `5/5` contrasts):**
+  - `utility_redundancy - vanilla`: `Ep1 = +1.168 ± 0.225 pp` ($t=+11.624, p=0.000313$, `5/5` pos), `Ep5 = +0.501 ± 0.147 pp` ($p=0.001595$), `PostStartMean = +0.812 pp`, `AUC = +0.615 pp`, `15/15` reaching `>=97%` (`vs 3/15` `vanilla`).
+  - `utility_redundancy - cbp` *(matched rate $\rho = 10^{-4}$)*: **`Ep1 = +0.495 ± 0.125 pp`** ($t=+8.842, p=0.000903$, `5/5` pos, `95% CI [+0.339, +0.650]`), `PostStartMean = +0.384 pp` ($p=0.000455$), `AUC = +0.258 pp` ($p=0.000918$), `Ep5 = +0.208 ± 0.187 pp` ($p=0.0676$).
+  - `cbp - vanilla`: `Ep1 = +0.673 ± 0.180 pp` ($p=0.001123$), `12/15` reaching `>=97%`; `redo - vanilla`: `Ep1 = +1.364 ± 0.217 pp` ($p=0.000148$), `15/15` reaching `>=97%`.
+  - **Historical Retention (`seen_tasks_mean`):** `vanilla = 55.54 ± 2.94%`, `cbp = 44.50 ± 1.62%`, `utility_redundancy = 38.60 ± 3.43%`, `redo = 32.91 ± 1.65%` (`utility_redundancy - cbp = -5.898 ± 3.542 pp`, $p=0.020420$; `utility_redundancy - redo = +5.687 ± 2.033 pp`, $p=0.003329$).
+- **Documents Created:** [`docs/research/milestone_20_confirmatory_report.md`](research/milestone_20_confirmatory_report.md) & updated [`docs/research/paper_writing_dossier.md`](research/paper_writing_dossier.md).
