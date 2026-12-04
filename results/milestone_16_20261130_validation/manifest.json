@@ -1,0 +1,31 @@
+{
+  "experiment_id": "milestone_16_20261130T115910Z_validation",
+  "status": "completed",
+  "num_completed_blocks": 25,
+  "expected_blocks": 25,
+  "num_failed_runs": 0,
+  "failed_runs": [],
+  "git_reproducibility": {
+    "git_available": true,
+    "is_git_repo": true,
+    "commit_hash": "e1d859c7c3b1b9b1bd6340cb4e4e2bf16e47a9fc",
+    "branch": "main",
+    "working_tree_clean": true,
+    "changes_present_at_launch": false,
+    "dirty_entries_preview": []
+  },
+  "csv_paths": {
+    "cell_stage_metrics": "results/milestone_16_20261130_validation/cell_stage_metrics.csv",
+    "learning_curves": "results/milestone_16_20261130_validation/learning_curves.csv",
+    "sub_epoch_curves": "results/milestone_16_20261130_validation/sub_epoch_curves.csv",
+    "history_replicate_summaries": "results/milestone_16_20261130_validation/history_replicate_summaries.csv",
+    "runtime_log": "results/milestone_16_20261130_validation/runtime_log.csv"
+  },
+  "figure_paths": {
+    "fig1_trajectories": "results/milestone_16_20261130_validation/figures/fig1_adaptation_trajectories_by_stage.png",
+    "fig2_progression": "results/milestone_16_20261130_validation/figures/fig2_primary_endpoint_and_stage_progression.png",
+    "fig3_heterogeneity": "results/milestone_16_20261130_validation/figures/fig3_probe_heterogeneity_heatmap_and_bars.png"
+  },
+  "raw_metrics_path": "results/milestone_16_20261130_validation/raw_metrics.json",
+  "statistical_analysis_path": "results/milestone_16_20261130_validation/statistical_analysis.json"
+}
