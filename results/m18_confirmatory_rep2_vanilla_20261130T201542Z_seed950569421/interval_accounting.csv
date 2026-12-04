@@ -1,0 +1,1 @@
+experiment_id,arm,global_step,task_index,window_samples,eligible_count,replaced_count,accumulator_after,layer_mean_activation,mean_score,min_score,max_score,note
