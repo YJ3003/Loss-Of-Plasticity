@@ -1,0 +1,1435 @@
+{
+  "experiment_id": "milestone_10_20261129T094848Z_seed42",
+  "timestamp_utc": "2026-11-29T09:48:48.285055+00:00",
+  "git_commit": "unavailable (not a git repository or git unavailable)",
+  "status": "completed",
+  "device": "mps",
+  "seed": 42,
+  "task_ids": [
+    "permuted_mnist_task_00",
+    "permuted_mnist_task_01",
+    "permuted_mnist_task_02",
+    "permuted_mnist_task_03",
+    "permuted_mnist_task_04"
+  ],
+  "accuracy_matrix": [
+    [
+      0.9769,
+      0.101,
+      0.1132,
+      0.1441,
+      0.1084
+    ],
+    [
+      0.9609,
+      0.978,
+      0.1311,
+      0.1257,
+      0.1
+    ],
+    [
+      0.918,
+      0.9604,
+      0.979,
+      0.1281,
+      0.1167
+    ],
+    [
+      0.896,
+      0.9312,
+      0.9689,
+      0.9779,
+      0.1139
+    ],
+    [
+      0.8209,
+      0.9299,
+      0.9451,
+      0.9659,
+      0.9766
+    ]
+  ],
+  "loss_matrix": [
+    [
+      0.07380006301626563,
+      3.142596762084961,
+      2.9860076293945315,
+      3.0402806411743164,
+      3.17649441986084
+    ],
+    [
+      0.12707960329540074,
+      0.07498528703860939,
+      3.349753485107422,
+      4.19731071395874,
+      3.4840369274139404
+    ],
+    [
+      0.255880620598793,
+      0.13242208169400693,
+      0.06721988059878349,
+      4.483567737579346,
+      4.553434982299804
+    ],
+    [
+      0.32940464423894883,
+      0.2220669960141182,
+      0.09789238641858101,
+      0.0713889383096248,
+      5.08299808807373
+    ],
+    [
+      0.5544512408733367,
+      0.22366616367697717,
+      0.16629366281628608,
+      0.10959156336039305,
+      0.07294485740177334
+    ]
+  ],
+  "final_seen_tasks_mean_accuracy": 0.92768,
+  "forgetting": {
+    "formula": "F_i = max_{k >= i} A_{k,i} - A_{T,i}",
+    "per_task": [
+      {
+        "task_index": 0,
+        "task_id": "permuted_mnist_task_00",
+        "immediate_accuracy": 0.9769,
+        "max_accuracy": 0.9769,
+        "max_accuracy_stage": 0,
+        "final_accuracy": 0.8209,
+        "forgetting": 0.15600000000000003,
+        "applicable": true
+      },
+      {
+        "task_index": 1,
+        "task_id": "permuted_mnist_task_01",
+        "immediate_accuracy": 0.978,
+        "max_accuracy": 0.978,
+        "max_accuracy_stage": 1,
+        "final_accuracy": 0.9299,
+        "forgetting": 0.04810000000000003,
+        "applicable": true
+      },
+      {
+        "task_index": 2,
+        "task_id": "permuted_mnist_task_02",
+        "immediate_accuracy": 0.979,
+        "max_accuracy": 0.979,
+        "max_accuracy_stage": 2,
+        "final_accuracy": 0.9451,
+        "forgetting": 0.03389999999999993,
+        "applicable": true
+      },
+      {
+        "task_index": 3,
+        "task_id": "permuted_mnist_task_03",
+        "immediate_accuracy": 0.9779,
+        "max_accuracy": 0.9779,
+        "max_accuracy_stage": 3,
+        "final_accuracy": 0.9659,
+        "forgetting": 0.01200000000000001,
+        "applicable": true
+      },
+      {
+        "task_index": 4,
+        "task_id": "permuted_mnist_task_04",
+        "immediate_accuracy": 0.9766,
+        "max_accuracy": 0.9766,
+        "max_accuracy_stage": 4,
+        "final_accuracy": 0.9766,
+        "forgetting": 0.0,
+        "applicable": false
+      }
+    ],
+    "mean_forgetting_prior_tasks": 0.0625
+  },
+  "per_stage_summary": [
+    {
+      "stage_index": 0,
+      "task_id": "permuted_mnist_task_00",
+      "current_task_accuracy": 0.9769,
+      "seen_tasks_mean_accuracy": 0.9769,
+      "past_tasks_mean_accuracy": null,
+      "stage_train_time_sec": 14.78313099895604,
+      "stage_eval_time_sec": 15.519763585180044,
+      "stage_train_samples_per_sec": 20293.400634898353,
+      "checkpoint_path": "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_00_permuted_mnist_task_00.pt"
+    },
+    {
+      "stage_index": 1,
+      "task_id": "permuted_mnist_task_01",
+      "current_task_accuracy": 0.978,
+      "seen_tasks_mean_accuracy": 0.9694499999999999,
+      "past_tasks_mean_accuracy": 0.9609,
+      "stage_train_time_sec": 15.751475916942582,
+      "stage_eval_time_sec": 16.96117949928157,
+      "stage_train_samples_per_sec": 19045.8342813015,
+      "checkpoint_path": "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_01_permuted_mnist_task_01.pt"
+    },
+    {
+      "stage_index": 2,
+      "task_id": "permuted_mnist_task_02",
+      "current_task_accuracy": 0.979,
+      "seen_tasks_mean_accuracy": 0.9524666666666667,
+      "past_tasks_mean_accuracy": 0.9392,
+      "stage_train_time_sec": 16.025541709037498,
+      "stage_eval_time_sec": 17.231354041956365,
+      "stage_train_samples_per_sec": 18720.116015224434,
+      "checkpoint_path": "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_02_permuted_mnist_task_02.pt"
+    },
+    {
+      "stage_index": 3,
+      "task_id": "permuted_mnist_task_03",
+      "current_task_accuracy": 0.9779,
+      "seen_tasks_mean_accuracy": 0.9435,
+      "past_tasks_mean_accuracy": 0.9320333333333334,
+      "stage_train_time_sec": 16.398392666946165,
+      "stage_eval_time_sec": 17.438635750790127,
+      "stage_train_samples_per_sec": 18294.47593389458,
+      "checkpoint_path": "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_03_permuted_mnist_task_03.pt"
+    },
+    {
+      "stage_index": 4,
+      "task_id": "permuted_mnist_task_04",
+      "current_task_accuracy": 0.9766,
+      "seen_tasks_mean_accuracy": 0.92768,
+      "past_tasks_mean_accuracy": 0.91545,
+      "stage_train_time_sec": 16.42387645796407,
+      "stage_eval_time_sec": 17.32060237508267,
+      "stage_train_samples_per_sec": 18266.08966329186,
+      "checkpoint_path": "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_04_permuted_mnist_task_04.pt"
+    }
+  ],
+  "total_train_time_sec": 79.38241774984635,
+  "total_eval_time_sec": 84.47153525229078,
+  "total_elapsed_time_sec": 165.472828875063,
+  "mean_train_samples_per_sec": 18895.87193888288,
+  "checkpoint_paths": [
+    "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_00_permuted_mnist_task_00.pt",
+    "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_01_permuted_mnist_task_01.pt",
+    "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_02_permuted_mnist_task_02.pt",
+    "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_03_permuted_mnist_task_03.pt",
+    "/Users/yugjain/Desktop/DeepLearning/checkpoints/milestone_10_20261129T094848Z_seed42/task_04_permuted_mnist_task_04.pt"
+  ],
+  "results_dir": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42",
+  "neuron_diagnostics": {
+    "diagnostic_config": {
+      "sample_size": 1000,
+      "sampling_seed": 42,
+      "sampling_method": "seeded_uniform_without_replacement_sorted",
+      "dormancy_threshold": 0.01,
+      "dormancy_criterion": "activation_rate <= dormancy_threshold (operational)",
+      "batch_size": 256,
+      "save_activation_matrices": true
+    },
+    "total_diagnostic_time_sec": 0.885473873000592,
+    "diagnostic_overhead_vs_train_pct": 1.1154533939630553,
+    "diagnostics_files": {
+      "neuron_metrics_csv": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/neuron_metrics.csv",
+      "layer_summaries_json": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/layer_summaries.json",
+      "activation_matrices_dir": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations"
+    },
+    "stage_task_diagnostic_summaries": [
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 0,
+        "stage_task_id": "permuted_mnist_task_00",
+        "eval_task_index": 0,
+        "eval_task_id": "permuted_mnist_task_00",
+        "eval_relation": "current",
+        "diagnostic_duration_sec": 0.09672637493349612,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.5189335937499999,
+          "median_activation_rate": 0.533,
+          "mean_neuron_activation": 0.6830732278510403,
+          "activation_rate_distribution": {
+            "min": 0.032,
+            "p10": 0.3175,
+            "p25": 0.4065,
+            "p50": 0.533,
+            "p75": 0.63025,
+            "p90": 0.7215,
+            "max": 0.998,
+            "std": 0.16305968365589318,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 112,
+              "0.50_to_1.00": 142
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.007097410149872303,
+            "p10": 0.2833663864487317,
+            "p25": 0.4428829721673392,
+            "p50": 0.6129716346086934,
+            "p75": 0.8970804961831309,
+            "p90": 1.1619053494604303,
+            "max": 2.3685173583701253,
+            "std": 0.3671919682101802
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_00_eval_00.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 0,
+        "stage_task_id": "permuted_mnist_task_00",
+        "eval_task_index": 1,
+        "eval_task_id": "permuted_mnist_task_01",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03864499996416271,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.49660546875,
+          "median_activation_rate": 0.486,
+          "mean_neuron_activation": 0.2692479035490799,
+          "activation_rate_distribution": {
+            "min": 0.04,
+            "p10": 0.214,
+            "p25": 0.32575,
+            "p50": 0.486,
+            "p75": 0.66525,
+            "p90": 0.7905,
+            "max": 0.937,
+            "std": 0.2130385010716203,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 7,
+              "0.10_to_0.50": 124,
+              "0.50_to_1.00": 125
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.009847717974334955,
+            "p10": 0.06818928437680005,
+            "p25": 0.1204874419537373,
+            "p50": 0.22644962458754891,
+            "p75": 0.3747092717523337,
+            "p90": 0.548638264411129,
+            "max": 0.8827676946278662,
+            "std": 0.18708616599120317
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_00_eval_01.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 0,
+        "stage_task_id": "permuted_mnist_task_00",
+        "eval_task_index": 2,
+        "eval_task_id": "permuted_mnist_task_02",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03213579102884978,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.496671875,
+          "median_activation_rate": 0.501,
+          "mean_neuron_activation": 0.27278946665187775,
+          "activation_rate_distribution": {
+            "min": 0.016,
+            "p10": 0.2145,
+            "p25": 0.3145,
+            "p50": 0.501,
+            "p75": 0.6567500000000001,
+            "p90": 0.807,
+            "max": 0.94,
+            "std": 0.2145276100155511,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 126,
+              "0.50_to_1.00": 128
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0026721446812152864,
+            "p10": 0.07094554982881528,
+            "p25": 0.12401399435524946,
+            "p50": 0.2309429572476074,
+            "p75": 0.3714726480452809,
+            "p90": 0.5460845445678569,
+            "max": 0.9245163262821734,
+            "std": 0.19063670668930402
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_00_eval_02.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 0,
+        "stage_task_id": "permuted_mnist_task_00",
+        "eval_task_index": 3,
+        "eval_task_id": "permuted_mnist_task_03",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03150316700339317,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.51934375,
+          "median_activation_rate": 0.521,
+          "mean_neuron_activation": 0.2845989804770789,
+          "activation_rate_distribution": {
+            "min": 0.031,
+            "p10": 0.229,
+            "p25": 0.36175,
+            "p50": 0.521,
+            "p75": 0.6835,
+            "p90": 0.812,
+            "max": 0.949,
+            "std": 0.21611791260429455,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 4,
+              "0.10_to_0.50": 116,
+              "0.50_to_1.00": 136
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.004234582809731364,
+            "p10": 0.07380029144603759,
+            "p25": 0.13399809576105326,
+            "p50": 0.24135648030228912,
+            "p75": 0.4204081785378512,
+            "p90": 0.5570432289349847,
+            "max": 0.8927907525449992,
+            "std": 0.19159836702650462
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_00_eval_03.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 0,
+        "stage_task_id": "permuted_mnist_task_00",
+        "eval_task_index": 4,
+        "eval_task_id": "permuted_mnist_task_04",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03432066703680903,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.49534765625,
+          "median_activation_rate": 0.4855,
+          "mean_neuron_activation": 0.2690021053688092,
+          "activation_rate_distribution": {
+            "min": 0.016,
+            "p10": 0.215,
+            "p25": 0.32075,
+            "p50": 0.4855,
+            "p75": 0.66825,
+            "p90": 0.796,
+            "max": 0.973,
+            "std": 0.21558530484794608,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 4,
+              "0.10_to_0.50": 128,
+              "0.50_to_1.00": 124
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0034584308080375195,
+            "p10": 0.0678165839589783,
+            "p25": 0.11599779755156488,
+            "p50": 0.23037545658741146,
+            "p75": 0.40199850815243554,
+            "p90": 0.5098829165409552,
+            "max": 0.9780172459799796,
+            "std": 0.1847231435474753
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_00_eval_04.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 1,
+        "stage_task_id": "permuted_mnist_task_01",
+        "eval_task_index": 0,
+        "eval_task_id": "permuted_mnist_task_00",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.02931350003927946,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.53477734375,
+          "median_activation_rate": 0.549,
+          "mean_neuron_activation": 0.6986556116938234,
+          "activation_rate_distribution": {
+            "min": 0.032,
+            "p10": 0.3175,
+            "p25": 0.42074999999999996,
+            "p50": 0.549,
+            "p75": 0.65125,
+            "p90": 0.7424999999999999,
+            "max": 0.992,
+            "std": 0.16696414178782323,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 102,
+              "0.50_to_1.00": 152
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.006226204946637154,
+            "p10": 0.27276460503973066,
+            "p25": 0.4447484618984163,
+            "p50": 0.6459061876451597,
+            "p75": 0.9163132066521793,
+            "p90": 1.1826217336384581,
+            "max": 2.267891806349158,
+            "std": 0.36938803487418154
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_01_eval_00.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 1,
+        "stage_task_id": "permuted_mnist_task_01",
+        "eval_task_index": 1,
+        "eval_task_id": "permuted_mnist_task_01",
+        "eval_relation": "current",
+        "diagnostic_duration_sec": 0.03286129201296717,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.45369531249999995,
+          "median_activation_rate": 0.467,
+          "mean_neuron_activation": 0.5934707795401104,
+          "activation_rate_distribution": {
+            "min": 0.016,
+            "p10": 0.214,
+            "p25": 0.3395,
+            "p50": 0.467,
+            "p75": 0.5742499999999999,
+            "p90": 0.6525000000000001,
+            "max": 0.999,
+            "std": 0.17998678591226452,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 7,
+              "0.10_to_0.50": 142,
+              "0.50_to_1.00": 107
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.002011200271546841,
+            "p10": 0.16678820028458724,
+            "p25": 0.30582952952198683,
+            "p50": 0.5340169628364966,
+            "p75": 0.7658132618609816,
+            "p90": 1.0619941527848131,
+            "max": 3.4169519234597683,
+            "std": 0.4119478937555653
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_01_eval_01.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 1,
+        "stage_task_id": "permuted_mnist_task_01",
+        "eval_task_index": 2,
+        "eval_task_id": "permuted_mnist_task_02",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.031574249966070056,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.506453125,
+          "median_activation_rate": 0.4935,
+          "mean_neuron_activation": 0.3065483501431113,
+          "activation_rate_distribution": {
+            "min": 0.046,
+            "p10": 0.238,
+            "p25": 0.33625000000000005,
+            "p50": 0.4935,
+            "p75": 0.65825,
+            "p90": 0.787,
+            "max": 0.952,
+            "std": 0.20419869533798293,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 4,
+              "0.10_to_0.50": 128,
+              "0.50_to_1.00": 124
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.007364491902291775,
+            "p10": 0.08574419095902704,
+            "p25": 0.15141495129233226,
+            "p50": 0.27240947192860765,
+            "p75": 0.4046855878352653,
+            "p90": 0.5995280112535692,
+            "max": 1.1434074933025986,
+            "std": 0.20288142225888112
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_01_eval_02.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 1,
+        "stage_task_id": "permuted_mnist_task_01",
+        "eval_task_index": 3,
+        "eval_task_id": "permuted_mnist_task_03",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.0370853750500828,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.52690234375,
+          "median_activation_rate": 0.526,
+          "mean_neuron_activation": 0.3363273498723818,
+          "activation_rate_distribution": {
+            "min": 0.046,
+            "p10": 0.2395,
+            "p25": 0.361,
+            "p50": 0.526,
+            "p75": 0.68225,
+            "p90": 0.8225,
+            "max": 0.967,
+            "std": 0.2077038396238905,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 3,
+              "0.10_to_0.50": 111,
+              "0.50_to_1.00": 142
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.007066080266609788,
+            "p10": 0.09167962261801585,
+            "p25": 0.16106395125738346,
+            "p50": 0.28528979793633336,
+            "p75": 0.4528755008915905,
+            "p90": 0.6602029319463764,
+            "max": 1.5436739297956228,
+            "std": 0.2310721947954946
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_01_eval_03.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 1,
+        "stage_task_id": "permuted_mnist_task_01",
+        "eval_task_index": 4,
+        "eval_task_id": "permuted_mnist_task_04",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03202520799823105,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.4789765625,
+          "median_activation_rate": 0.4995,
+          "mean_neuron_activation": 0.2899337586501996,
+          "activation_rate_distribution": {
+            "min": 0.051,
+            "p10": 0.1855,
+            "p25": 0.296,
+            "p50": 0.4995,
+            "p75": 0.64575,
+            "p90": 0.73,
+            "max": 0.958,
+            "std": 0.20706243264576893,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 4,
+              "0.10_to_0.50": 124,
+              "0.50_to_1.00": 128
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.01224832915328443,
+            "p10": 0.06302939275885,
+            "p25": 0.12142055080551654,
+            "p50": 0.2660354312667623,
+            "p75": 0.4112241635966057,
+            "p90": 0.5683730806754902,
+            "max": 1.0204564188923686,
+            "std": 0.19521234327221323
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_01_eval_04.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 2,
+        "stage_task_id": "permuted_mnist_task_02",
+        "eval_task_index": 0,
+        "eval_task_id": "permuted_mnist_task_00",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.02933825005311519,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.535390625,
+          "median_activation_rate": 0.544,
+          "mean_neuron_activation": 0.6999312294342924,
+          "activation_rate_distribution": {
+            "min": 0.032,
+            "p10": 0.3195,
+            "p25": 0.4245,
+            "p50": 0.544,
+            "p75": 0.6535,
+            "p90": 0.742,
+            "max": 0.992,
+            "std": 0.1696687137103048,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 104,
+              "0.50_to_1.00": 150
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.006080636661499739,
+            "p10": 0.270922223649919,
+            "p25": 0.42371745001454836,
+            "p50": 0.6317892013110686,
+            "p75": 0.9051953006954863,
+            "p90": 1.2172401080699637,
+            "max": 2.145545101193711,
+            "std": 0.38383681636627043
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_02_eval_00.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 2,
+        "stage_task_id": "permuted_mnist_task_02",
+        "eval_task_index": 1,
+        "eval_task_id": "permuted_mnist_task_01",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.031016791006550193,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 1,
+          "dormant_neuron_percentage": 0.390625,
+          "mean_activation_rate": 0.46416796875000005,
+          "median_activation_rate": 0.464,
+          "mean_neuron_activation": 0.6093392741910475,
+          "activation_rate_distribution": {
+            "min": 0.008,
+            "p10": 0.23399999999999999,
+            "p25": 0.34875,
+            "p50": 0.464,
+            "p75": 0.5792499999999999,
+            "p90": 0.6904999999999999,
+            "max": 0.999,
+            "std": 0.1809022718009617,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 1,
+              "gt_threshold_to_0.10": 4,
+              "0.10_to_0.50": 143,
+              "0.50_to_1.00": 108
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.001238944341428578,
+            "p10": 0.15966178343864157,
+            "p25": 0.32373164972034285,
+            "p50": 0.5414403933306458,
+            "p75": 0.7989780311507638,
+            "p90": 1.0701282982770355,
+            "max": 3.401383036285639,
+            "std": 0.4190330739398579
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_02_eval_01.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 2,
+        "stage_task_id": "permuted_mnist_task_02",
+        "eval_task_index": 2,
+        "eval_task_id": "permuted_mnist_task_02",
+        "eval_relation": "current",
+        "diagnostic_duration_sec": 0.030901625053957105,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 1,
+          "dormant_neuron_percentage": 0.390625,
+          "mean_activation_rate": 0.410046875,
+          "median_activation_rate": 0.4025,
+          "mean_neuron_activation": 0.5184823216909153,
+          "activation_rate_distribution": {
+            "min": 0.004,
+            "p10": 0.1905,
+            "p25": 0.273,
+            "p50": 0.4025,
+            "p75": 0.537,
+            "p90": 0.6495,
+            "max": 0.933,
+            "std": 0.1834804084983854,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 1,
+              "gt_threshold_to_0.10": 7,
+              "0.10_to_0.50": 167,
+              "0.50_to_1.00": 81
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0003097116816788912,
+            "p10": 0.12042302648816258,
+            "p25": 0.25904376681195573,
+            "p50": 0.44857501780381426,
+            "p75": 0.6910708064157516,
+            "p90": 0.9983144915867597,
+            "max": 2.171758498379495,
+            "std": 0.3706019410963967
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_02_eval_02.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 2,
+        "stage_task_id": "permuted_mnist_task_02",
+        "eval_task_index": 3,
+        "eval_task_id": "permuted_mnist_task_03",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03563699999358505,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.5149335937499999,
+          "median_activation_rate": 0.5015000000000001,
+          "mean_neuron_activation": 0.3523741592185802,
+          "activation_rate_distribution": {
+            "min": 0.066,
+            "p10": 0.2495,
+            "p25": 0.3795,
+            "p50": 0.5015000000000001,
+            "p75": 0.66825,
+            "p90": 0.7925,
+            "max": 0.969,
+            "std": 0.20059495366025526,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 4,
+              "0.10_to_0.50": 123,
+              "0.50_to_1.00": 129
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.01564906846359372,
+            "p10": 0.10976923364028335,
+            "p25": 0.17956607541721314,
+            "p50": 0.29363270473433656,
+            "p75": 0.47928098795609547,
+            "p90": 0.6827893224456347,
+            "max": 1.249918257970363,
+            "std": 0.23736492636410797
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_02_eval_03.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 2,
+        "stage_task_id": "permuted_mnist_task_02",
+        "eval_task_index": 4,
+        "eval_task_id": "permuted_mnist_task_04",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03712604194879532,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.4923046875,
+          "median_activation_rate": 0.492,
+          "mean_neuron_activation": 0.32922358028257065,
+          "activation_rate_distribution": {
+            "min": 0.063,
+            "p10": 0.2265,
+            "p25": 0.315,
+            "p50": 0.492,
+            "p75": 0.666,
+            "p90": 0.752,
+            "max": 0.949,
+            "std": 0.20534586139128136,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 129,
+              "0.50_to_1.00": 125
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.022969916097819804,
+            "p10": 0.08022818366251885,
+            "p25": 0.1425857501620194,
+            "p50": 0.29559266396064776,
+            "p75": 0.49038231078512035,
+            "p90": 0.6261656155291713,
+            "max": 1.1081529404371977,
+            "std": 0.22231889454982365
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_02_eval_04.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 3,
+        "stage_task_id": "permuted_mnist_task_03",
+        "eval_task_index": 0,
+        "eval_task_id": "permuted_mnist_task_00",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.02599512506276369,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.54047265625,
+          "median_activation_rate": 0.54,
+          "mean_neuron_activation": 0.7116864071643558,
+          "activation_rate_distribution": {
+            "min": 0.034,
+            "p10": 0.3045,
+            "p25": 0.42874999999999996,
+            "p50": 0.54,
+            "p75": 0.661,
+            "p90": 0.7595000000000001,
+            "max": 0.988,
+            "std": 0.17401730571934315,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 99,
+              "0.50_to_1.00": 155
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0062677480578422545,
+            "p10": 0.24903307489177678,
+            "p25": 0.4200946016432717,
+            "p50": 0.6486207322585397,
+            "p75": 0.933306972485967,
+            "p90": 1.265329016293399,
+            "max": 2.3426334299221634,
+            "std": 0.3931750806049006
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_03_eval_00.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 3,
+        "stage_task_id": "permuted_mnist_task_03",
+        "eval_task_index": 1,
+        "eval_task_id": "permuted_mnist_task_01",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.030790540971793234,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.46367578125000003,
+          "median_activation_rate": 0.4695,
+          "mean_neuron_activation": 0.6082990722133967,
+          "activation_rate_distribution": {
+            "min": 0.011,
+            "p10": 0.226,
+            "p25": 0.3465,
+            "p50": 0.4695,
+            "p75": 0.5765,
+            "p90": 0.6895,
+            "max": 0.999,
+            "std": 0.17890275476764508,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 6,
+              "0.10_to_0.50": 140,
+              "0.50_to_1.00": 110
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.001511968644335866,
+            "p10": 0.15307557021267712,
+            "p25": 0.33067777563538403,
+            "p50": 0.5532175886413315,
+            "p75": 0.7954366627978161,
+            "p90": 1.1110667236230802,
+            "max": 3.29324493548274,
+            "std": 0.41880053052010136
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_03_eval_01.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 3,
+        "stage_task_id": "permuted_mnist_task_03",
+        "eval_task_index": 2,
+        "eval_task_id": "permuted_mnist_task_02",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.03385949996300042,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 1,
+          "dormant_neuron_percentage": 0.390625,
+          "mean_activation_rate": 0.40774609375,
+          "median_activation_rate": 0.401,
+          "mean_neuron_activation": 0.5143444977581465,
+          "activation_rate_distribution": {
+            "min": 0.006,
+            "p10": 0.1775,
+            "p25": 0.271,
+            "p50": 0.401,
+            "p75": 0.545,
+            "p90": 0.636,
+            "max": 0.927,
+            "std": 0.1878093333353436,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 1,
+              "gt_threshold_to_0.10": 7,
+              "0.10_to_0.50": 166,
+              "0.50_to_1.00": 82
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0005885734744369984,
+            "p10": 0.1129444479760714,
+            "p25": 0.24972523947036826,
+            "p50": 0.4466379411472008,
+            "p75": 0.6937928103134036,
+            "p90": 1.0367062520384787,
+            "max": 2.0722859779205174,
+            "std": 0.37047841837156437
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_03_eval_02.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 3,
+        "stage_task_id": "permuted_mnist_task_03",
+        "eval_task_index": 3,
+        "eval_task_id": "permuted_mnist_task_03",
+        "eval_relation": "current",
+        "diagnostic_duration_sec": 0.03467258298769593,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 5,
+          "dormant_neuron_percentage": 1.953125,
+          "mean_activation_rate": 0.37262109374999997,
+          "median_activation_rate": 0.357,
+          "mean_neuron_activation": 0.48781169141218017,
+          "activation_rate_distribution": {
+            "min": 0.001,
+            "p10": 0.11499999999999999,
+            "p25": 0.23,
+            "p50": 0.357,
+            "p75": 0.511,
+            "p90": 0.6355,
+            "max": 0.934,
+            "std": 0.20000785381155337,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 5,
+              "gt_threshold_to_0.10": 19,
+              "0.10_to_0.50": 162,
+              "0.50_to_1.00": 70
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 3.6060284823179246e-05,
+            "p10": 0.05271906956913881,
+            "p25": 0.17890534162800759,
+            "p50": 0.38618827400309963,
+            "p75": 0.6856609392625396,
+            "p90": 1.0166723926516714,
+            "max": 2.4127816538056357,
+            "std": 0.41677750707669037
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_03_eval_03.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 3,
+        "stage_task_id": "permuted_mnist_task_03",
+        "eval_task_index": 4,
+        "eval_task_id": "permuted_mnist_task_04",
+        "eval_relation": "future",
+        "diagnostic_duration_sec": 0.03392404201440513,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.49063671875000003,
+          "median_activation_rate": 0.4935,
+          "mean_neuron_activation": 0.35169451006375946,
+          "activation_rate_distribution": {
+            "min": 0.078,
+            "p10": 0.224,
+            "p25": 0.327,
+            "p50": 0.4935,
+            "p75": 0.65325,
+            "p90": 0.764,
+            "max": 0.919,
+            "std": 0.20177928472834716,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 5,
+              "0.10_to_0.50": 124,
+              "0.50_to_1.00": 127
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.02463027342548594,
+            "p10": 0.09807690878259018,
+            "p25": 0.15735347621748225,
+            "p50": 0.2919591499376111,
+            "p75": 0.5038274287135864,
+            "p90": 0.695364530602761,
+            "max": 1.4372133037000894,
+            "std": 0.2413832912315034
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_03_eval_04.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 4,
+        "stage_task_id": "permuted_mnist_task_04",
+        "eval_task_index": 0,
+        "eval_task_id": "permuted_mnist_task_00",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.0265645410399884,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.54785546875,
+          "median_activation_rate": 0.557,
+          "mean_neuron_activation": 0.733432843615431,
+          "activation_rate_distribution": {
+            "min": 0.036,
+            "p10": 0.307,
+            "p25": 0.42725,
+            "p50": 0.557,
+            "p75": 0.677,
+            "p90": 0.782,
+            "max": 0.991,
+            "std": 0.1800500326769417,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 2,
+              "0.10_to_0.50": 98,
+              "0.50_to_1.00": 156
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.006364040464162827,
+            "p10": 0.2664052543239668,
+            "p25": 0.43666612718999387,
+            "p50": 0.6717983998500276,
+            "p75": 0.9673713202488143,
+            "p90": 1.3155768983318703,
+            "max": 2.463463006012142,
+            "std": 0.4136314075593385
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_04_eval_00.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 4,
+        "stage_task_id": "permuted_mnist_task_04",
+        "eval_task_index": 1,
+        "eval_task_id": "permuted_mnist_task_01",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.03132787498179823,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.4586796875,
+          "median_activation_rate": 0.4625,
+          "mean_neuron_activation": 0.6023020618852486,
+          "activation_rate_distribution": {
+            "min": 0.011,
+            "p10": 0.231,
+            "p25": 0.349,
+            "p50": 0.4625,
+            "p75": 0.566,
+            "p90": 0.6735,
+            "max": 0.999,
+            "std": 0.17525231514134798,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 5,
+              "0.10_to_0.50": 148,
+              "0.50_to_1.00": 103
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0018162032570689917,
+            "p10": 0.16485601679037792,
+            "p25": 0.33812795371189713,
+            "p50": 0.541179148778785,
+            "p75": 0.7723946343662683,
+            "p90": 1.0502196465292946,
+            "max": 3.238274930626154,
+            "std": 0.4160843703915551
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_04_eval_01.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 4,
+        "stage_task_id": "permuted_mnist_task_04",
+        "eval_task_index": 2,
+        "eval_task_id": "permuted_mnist_task_02",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.03173845796845853,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 1,
+          "dormant_neuron_percentage": 0.390625,
+          "mean_activation_rate": 0.41545703125,
+          "median_activation_rate": 0.3955,
+          "mean_neuron_activation": 0.5241116348085352,
+          "activation_rate_distribution": {
+            "min": 0.006,
+            "p10": 0.1825,
+            "p25": 0.28099999999999997,
+            "p50": 0.3955,
+            "p75": 0.5467500000000001,
+            "p90": 0.6665000000000001,
+            "max": 0.917,
+            "std": 0.18734426373307117,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 1,
+              "gt_threshold_to_0.10": 7,
+              "0.10_to_0.50": 161,
+              "0.50_to_1.00": 87
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.0013959971070289612,
+            "p10": 0.12259505048347638,
+            "p25": 0.24544509070087225,
+            "p50": 0.4589849736164324,
+            "p75": 0.7004983332518022,
+            "p90": 1.021806552163791,
+            "max": 1.9959737127907575,
+            "std": 0.36942791248351126
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_04_eval_02.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 4,
+        "stage_task_id": "permuted_mnist_task_04",
+        "eval_task_index": 3,
+        "eval_task_id": "permuted_mnist_task_03",
+        "eval_relation": "past",
+        "diagnostic_duration_sec": 0.04453874996397644,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 4,
+          "dormant_neuron_percentage": 1.5625,
+          "mean_activation_rate": 0.38453515625,
+          "median_activation_rate": 0.3635,
+          "mean_neuron_activation": 0.5021569793341268,
+          "activation_rate_distribution": {
+            "min": 0.003,
+            "p10": 0.119,
+            "p25": 0.2385,
+            "p50": 0.3635,
+            "p75": 0.528,
+            "p90": 0.645,
+            "max": 0.93,
+            "std": 0.20120888248046626,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 4,
+              "gt_threshold_to_0.10": 20,
+              "0.10_to_0.50": 155,
+              "0.50_to_1.00": 77
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.000571307361125946,
+            "p10": 0.061240247007459406,
+            "p25": 0.19169566031252908,
+            "p50": 0.40295601230021566,
+            "p75": 0.7101631849802797,
+            "p90": 1.0523222736632452,
+            "max": 2.236760147918016,
+            "std": 0.41182272890750027
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_04_eval_03.npz"
+      },
+      {
+        "experiment_id": "milestone_10_20261129T094848Z_seed42",
+        "training_stage": 4,
+        "stage_task_id": "permuted_mnist_task_04",
+        "eval_task_index": 4,
+        "eval_task_id": "permuted_mnist_task_04",
+        "eval_relation": "current",
+        "diagnostic_duration_sec": 0.03185212495736778,
+        "num_samples": 1000,
+        "layer_stats": {
+          "num_hidden_neurons": 256,
+          "num_samples": 1000,
+          "dormancy_threshold": 0.01,
+          "dormant_neuron_count": 0,
+          "dormant_neuron_percentage": 0.0,
+          "mean_activation_rate": 0.36141406249999997,
+          "median_activation_rate": 0.3625,
+          "mean_neuron_activation": 0.47729060025722003,
+          "activation_rate_distribution": {
+            "min": 0.011,
+            "p10": 0.0945,
+            "p25": 0.218,
+            "p50": 0.3625,
+            "p75": 0.50175,
+            "p90": 0.6025,
+            "max": 0.936,
+            "std": 0.1929083342607211,
+            "bins": {
+              "eq_0": 0,
+              "le_threshold": 0,
+              "gt_threshold_to_0.10": 29,
+              "0.10_to_0.50": 162,
+              "0.50_to_1.00": 65
+            }
+          },
+          "mean_activation_distribution": {
+            "min": 0.001995272547006607,
+            "p10": 0.05791769266827032,
+            "p25": 0.16732407176075503,
+            "p50": 0.41802104765607506,
+            "p75": 0.686023015873041,
+            "p90": 0.9670044162387494,
+            "max": 2.226637039132416,
+            "std": 0.3882404097463424
+          }
+        },
+        "activation_matrix_path": "/Users/yugjain/Desktop/DeepLearning/results/milestone_10_20261129T094848Z_seed42/diagnostics/activations/stage_04_eval_04.npz"
+      }
+    ]
+  }
+}
