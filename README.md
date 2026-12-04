@@ -11,6 +11,8 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 ```text
 .
 ├── README.md
+├── LICENSE
+├── CITATION.cff
 ├── requirements.txt
 ├── .gitignore
 ├── docs/
@@ -126,7 +128,7 @@ An incremental, from-scratch NumPy research codebase built to study individual n
 
 ## Installation & Environment Setup (macOS)
 
-Dependencies are listed in [`requirements.txt`](requirements.txt) (`numpy>=2.0.0`, `torch>=2.2.0`, `torchvision>=0.17.0`).
+Dependencies are listed in [`requirements.txt`](requirements.txt) (`numpy>=2.0.0`, `torch>=2.2.0`, `torchvision>=0.17.0`, `matplotlib>=3.8.0`).
 
 On macOS (Apple Silicon with MPS acceleration or CPU fallback):
 
@@ -134,13 +136,15 @@ On macOS (Apple Silicon with MPS acceleration or CPU fallback):
 python3 -m pip install -r requirements.txt
 ```
 
-If using a dedicated virtual environment (note: `.venv/` in this workspace currently only contains NumPy unless you install `requirements.txt` inside it):
+If using a dedicated virtual environment (note: `.venv/` in this workspace does not include `matplotlib` unless you install `requirements.txt` inside it):
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+> **Excluded Heavy Artifacts:** Raw MNIST downloads (`data/`), model weights (`checkpoints/`, `*.pt`, `*.pth`), and compressed hidden-activation tensors (`*.npz`) are omitted from Git via [`.gitignore`](.gitignore). All summary metrics, per-interval/per-epoch CSVs, statistical analyses, and figures are committed under `results/`, and the omitted binary artifacts can be regenerated deterministically by running the corresponding `experiments/milestone_*.py` scripts.
 
 ---
 

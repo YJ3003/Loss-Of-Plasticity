@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software or experimental artifacts, please cite it as below."
+title: "Neuron Redundancy and Loss of Plasticity Research"
+type: software
+authors:
+  - family-names: "Jain"
+    given-names: "Yug"
+license: MIT
+repository-code: "https://github.com/YJ3003/Loss-Of-Plasticity"
+date-released: "2026-12-04"
