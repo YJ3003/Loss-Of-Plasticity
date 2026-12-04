@@ -1,0 +1,26 @@
+{
+  "experiment_id": "milestone_15_20261130T113225Z_intervention",
+  "status": "completed",
+  "num_completed_replicates": 5,
+  "num_failed_runs": 0,
+  "failed_runs": [],
+  "git_reproducibility": {
+    "git_available": true,
+    "is_git_repo": true,
+    "commit_hash": "6109790f270a55f274f38b7f62e27beaa974c9e8",
+    "branch": "main",
+    "working_tree_clean": true,
+    "changes_present_at_launch": false,
+    "dirty_entries_preview": []
+  },
+  "csv_paths": {
+    "replicate_arm_metrics": "results/milestone_15_20261130_intervention/replicate_arm_metrics.csv",
+    "learning_curves": "results/milestone_15_20261130_intervention/learning_curves.csv",
+    "sub_epoch_curves": "results/milestone_15_20261130_intervention/sub_epoch_curves.csv",
+    "taskwise_retention": "results/milestone_15_20261130_intervention/taskwise_retention.csv",
+    "selection_summary": "results/milestone_15_20261130_intervention/selection_summary.csv",
+    "runtime_breakdown": "results/milestone_15_20261130_intervention/runtime_breakdown.csv"
+  },
+  "raw_metrics_path": "results/milestone_15_20261130_intervention/raw_metrics.json",
+  "statistical_analysis_path": "results/milestone_15_20261130_intervention/statistical_analysis.json"
+}
