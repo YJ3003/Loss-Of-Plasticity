@@ -1,0 +1,6 @@
+after_stage_task_id,permuted_mnist_task_00,permuted_mnist_task_01,permuted_mnist_task_02,permuted_mnist_task_03,permuted_mnist_task_04
+permuted_mnist_task_00,0.972000,0.105500,0.124700,0.157200,0.110100
+permuted_mnist_task_01,0.892200,0.973400,0.089300,0.121800,0.168100
+permuted_mnist_task_02,0.771600,0.916000,0.972100,0.135500,0.160400
+permuted_mnist_task_03,0.753700,0.825200,0.942800,0.973300,0.138000
+permuted_mnist_task_04,0.610600,0.752000,0.842300,0.943000,0.972100
